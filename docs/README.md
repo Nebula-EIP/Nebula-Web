@@ -10,7 +10,11 @@ Each document follows a lightweight **ADR** (Architecture Decision Record) forma
 - **Pros / Cons** — honest trade-offs
 - **Status** — accepted / superseded
 
-## Index
+## Product Roadmap
+
+- [**ROADMAP.md**](./ROADMAP.md) — Full weekly planning and issue backlog (`WEB-01` → `WEB-36`), aligned with 3-week mentor syncs and 6-week Epitech follow-ups.
+
+## Architecture Decision Records (ADRs)
 
 | #   | Decision                                                   | Status   |
 | --- | ---------------------------------------------------------- | -------- |
