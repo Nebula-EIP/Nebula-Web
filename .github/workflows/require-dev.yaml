@@ -1,13 +1,13 @@
-# This workflow is run on every pull requests on main.
-# It aims to blocks any of said PRs wich doesn't comes from the dev branch
+# Runs when a pull request targeting main is opened, updated, reopened, or edited.
+# Blocks the pull request unless its source branch is dev.
 name: Require dev as source
-
-run-name: Require dev as source
 
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
     branches: [main]
+
+permissions: {}
 
 jobs:
   check-source:
