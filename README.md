@@ -68,3 +68,27 @@ The local services are then available at:
 | Backend | <http://localhost:3001> |
 | Adminer | <http://localhost:8080> |
 | PostgreSQL | `localhost:5432` |
+
+## Project Structure
+
+```text
+backend/             NestJS API
+  src/               Backend source code
+frontend/            Next.js website
+  src/               Frontend source code
+docs/                Architecture decisions
+.github/workflows/   CI/CD workflows
+docker-compose.yml   Local PostgreSQL and Adminer services
+```
+
+## Documentation
+
+The current architecture and stack decisions are documented in [`docs/`](docs/README.md). These records explain not only what was selected, but why each decision was made and which alternatives were considered.
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request - it covers the branching strategy, commit conventions, and required checks.
+
+## License
+
+This project is licensed under the terms of the [LICENSE](LICENSE) file.
