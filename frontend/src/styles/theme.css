@@ -1,0 +1,42 @@
+@theme inline {
+  /* Color palette */
+  --color-canvas: #23252d;
+  --color-grid: rgb(77 79 87 / 25%);
+  --color-surface: #15171e;
+  --color-surface-raised: #23242d;
+  --color-surface-muted: #32313b;
+  --color-field: #272a34;
+  --color-field-hover: #2e3240;
+  --color-neutral: #bbbbbb;
+  --color-accent: #4c60aa;
+  --color-success: #3f7d5d;
+  --color-danger: #bc3c47;
+  --color-content: #ffffff;
+  --color-content-secondary: #c9cbd2;
+  --color-content-muted: #92959f;
+  --color-disabled: #303137;
+
+  /* Typography */
+  --font-sans: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  --font-brand:
+    var(--font-noto-traditional-nushu), var(--font-geist-sans), Arial,
+    sans-serif;
+  --text-control: 1rem;
+  --text-label: 0.875rem;
+  --leading-control: 1.5;
+
+  /* Shape and depth */
+  --radius-control: 1rem;
+  --shadow-block: 0 8px 24px rgb(0 0 0 / 24%);
+  --shadow-block-up: 0 -8px 24px rgb(0 0 0 / 24%);
+  --shadow-drag: 0 12px 32px rgb(0 0 0 / 32%);
+
+  /* Nebula spacing scale */
+  --spacing-control: 3rem;
+  --spacing-port: 2rem;
+  --spacing-control-x: 1rem;
+  --spacing-control-y: 0.5rem;
+  --spacing-group: 1.5rem;
+  --spacing-layout: 2rem;
+  --spacing-section: 4rem;
+}
