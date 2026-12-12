@@ -1,0 +1,205 @@
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Query,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { Request, Response } from 'express';
+import type { PublicUser } from '../users/user.types';
+import { AuthService } from './auth.service';
+import {
+  createSessionCookieOptions,
+  SESSION_COOKIE_NAME,
+} from './auth.constants';
+import type { AuthenticatedRequest } from './auth.types';
+import { SignInDto } from './dto/sign-in.dto';
+import { SignUpDto } from './dto/sign-up.dto';
+import { SessionAuthGuard } from './session-auth.guard';
+
+import { randomBytes } from 'node:crypto';
+import {
+  createOAuthStateCookieOptions,
+  OAUTH_STATE_COOKIE_NAME,
+} from './oauth.constants';
+import { OAuthService } from './oauth.service';
+import type { OAuthProvider } from './oauth.types';
+
+@Controller('auth')
+export class AuthController {
+  private readonly production: boolean;
+  private readonly frontendUrl: string;
+
+  constructor(
+    private readonly authService: AuthService,
+    private readonly oauthService: OAuthService,
+    configService: ConfigService,
+  ) {
+    this.production = configService.get<string>('NODE_ENV') === 'production';
+    this.frontendUrl = configService.getOrThrow<string>('FRONTEND_URL');
+  }
+
+  @Post('sign-up')
+  async signUp(
+    @Body() input: SignUpDto,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<PublicUser> {
+    const result = await this.authService.signUp(input);
+    this.setSessionCookie(response, result.sessionToken);
+    return result.user;
+  }
+
+  @Post('sign-in')
+  @HttpCode(HttpStatus.OK)
+  async signIn(
+    @Body() input: SignInDto,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<PublicUser> {
+    const result = await this.authService.signIn(input);
+    this.setSessionCookie(response, result.sessionToken);
+    return result.user;
+  }
+
+  @Post('sign-out')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  signOut(@Res({ passthrough: true }) response: Response): void {
+    response.clearCookie(
+      SESSION_COOKIE_NAME,
+      createSessionCookieOptions(this.production),
+    );
+  }
+
+  @Get('me')
+  @UseGuards(SessionAuthGuard)
+  getCurrentUser(@Req() request: AuthenticatedRequest): PublicUser {
+    return request.user;
+  }
+
+  @Get('google')
+  initiateGoogle(@Res() response: Response): void {
+    this.handleOAuthInitiate('google', response);
+  }
+
+  @Get('google/callback')
+  async handleGoogleCallback(
+    @Req() request: Request,
+    @Res() response: Response,
+    @Query('code') code?: string,
+    @Query('state') state?: string,
+    @Query('error') error?: string,
+  ): Promise<void> {
+    await this.handleOAuthCallback(
+      'google',
+      request,
+      response,
+      code,
+      state,
+      error,
+    );
+  }
+
+  @Get('github')
+  initiateGithub(@Res() response: Response): void {
+    this.handleOAuthInitiate('github', response);
+  }
+
+  @Get('github/callback')
+  async handleGithubCallback(
+    @Req() request: Request,
+    @Res() response: Response,
+    @Query('code') code?: string,
+    @Query('state') state?: string,
+    @Query('error') error?: string,
+  ): Promise<void> {
+    await this.handleOAuthCallback(
+      'github',
+      request,
+      response,
+      code,
+      state,
+      error,
+    );
+  }
+
+  private handleOAuthInitiate(
+    provider: OAuthProvider,
+    response: Response,
+  ): void {
+    const state = randomBytes(32).toString('hex');
+    response.cookie(
+      OAUTH_STATE_COOKIE_NAME,
+      state,
+      createOAuthStateCookieOptions(this.production),
+    );
+
+    const authorizationUrl = this.oauthService.getAuthorizationUrl(
+      provider,
+      state,
+    );
+    response.redirect(authorizationUrl);
+  }
+
+  private async handleOAuthCallback(
+    provider: OAuthProvider,
+    request: Request,
+    response: Response,
+    code?: string,
+    state?: string,
+    error?: string,
+  ): Promise<void> {
+    const cookies = (request as unknown as { cookies?: Record<string, string> })
+      .cookies;
+    const cookieState = cookies?.[OAUTH_STATE_COOKIE_NAME];
+
+    response.clearCookie(
+      OAUTH_STATE_COOKIE_NAME,
+      createOAuthStateCookieOptions(this.production),
+    );
+
+    if (error || !code) {
+      const message = error || 'Authentication was cancelled.';
+      response.redirect(
+        `${this.frontendUrl}/sign-in?oauth_error=${encodeURIComponent(message)}`,
+      );
+      return;
+    }
+
+    if (!state || !cookieState || state !== cookieState) {
+      response.redirect(
+        `${this.frontendUrl}/sign-in?oauth_error=${encodeURIComponent('Invalid OAuth state. Please try again.')}`,
+      );
+      return;
+    }
+
+    try {
+      const profile =
+        provider === 'google'
+          ? await this.oauthService.handleGoogleCallback(code)
+          : await this.oauthService.handleGithubCallback(code);
+
+      const result = await this.authService.handleOAuthLogin(profile);
+      this.setSessionCookie(response, result.sessionToken);
+      response.redirect(this.frontendUrl);
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : 'OAuth authentication failed.';
+      response.redirect(
+        `${this.frontendUrl}/sign-in?oauth_error=${encodeURIComponent(message)}`,
+      );
+    }
+  }
+
+  private setSessionCookie(response: Response, sessionToken: string): void {
+    response.cookie(
+      SESSION_COOKIE_NAME,
+      sessionToken,
+      createSessionCookieOptions(this.production),
+    );
+  }
+}
