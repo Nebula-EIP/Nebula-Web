@@ -1,0 +1,10 @@
+.textarea::-webkit-resizer {
+  background: linear-gradient(
+    135deg,
+    transparent 0 48%,
+    var(--color-content-secondary) 49% 55%,
+    transparent 56% 66%,
+    var(--color-content-secondary) 67% 73%,
+    transparent 74%
+  );
+}
