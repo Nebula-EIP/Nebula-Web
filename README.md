@@ -24,3 +24,47 @@ The repository contains both the public-facing web application and its API. The 
 | Prisma | Database schema, migrations, and type-safe database access |
 | Swagger / OpenAPI | Interactive API documentation and API contract |
 | `docs` | Architecture Decision Records explaining the project's technical choices |
+
+## Prerequisites
+
+- Node.js 22
+- npm
+- Docker with Docker Compose
+
+## Quick Start
+
+```bash
+git clone https://github.com/Nebula-EIP/Nebula-Web.git
+cd Nebula-Web
+```
+
+Start PostgreSQL and Adminer:
+
+```bash
+docker compose up -d
+```
+
+Install and start the backend:
+
+```bash
+cd backend
+npm ci
+npm run start:dev
+```
+
+In another terminal, install and start the frontend:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+The local services are then available at:
+
+| Service | Address |
+|---|---|
+| Frontend | <http://localhost:3000> |
+| Backend | <http://localhost:3001> |
+| Adminer | <http://localhost:8080> |
+| PostgreSQL | `localhost:5432` |
