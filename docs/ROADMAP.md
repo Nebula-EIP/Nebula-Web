@@ -36,7 +36,7 @@
 ### Phase 1 - CI, API Docs & Complete User Account (Weeks 1-3)
 
 #### Week 1 - Tooling & API Contract
-- [ ] **[`NEB-104`](https://linear.app/nebula-app-eip/issue/NEB-104) - Fix GitHub Actions CI pipeline & E2E PostgreSQL service**
+- [x] **[`NEB-104`](https://linear.app/nebula-app-eip/issue/NEB-104) - Fix GitHub Actions CI pipeline & E2E PostgreSQL service**
   - **Type:** Infra / CI
   - **Branch:** `neb-104-fix-github-actions-ci-pipeline-and-e2e-postgresql`
   - **Scope:** Add a PostgreSQL service container and test environment variables to `.github/workflows/ci.yml`, run `npm run prisma:generate` and migrations before `npm run build` and `npm run test:e2e`, and verify both `backend` and `frontend` CI jobs pass on pull requests.
