@@ -1,6 +1,6 @@
 # Nebula-Web - Product Roadmap & Issue Backlog
 
-> **Living Document** - This file tracks the full feature backlog and weekly execution plan for **Nebula-Web**.
+> **Living Document** - This file tracks the full feature backlog and weekly execution plan for **Nebula-Web**, synchronized with the Linear project [**Nebula - Site Web**](https://linear.app/nebula-app-eip/project/nebula-site-web-4f3b1896e8bb).
 > - **Default pace:** 2 issues (= 2 Pull Requests into `dev`) per week. If velocity needs to increase ahead of a milestone, pull 3 issues/week from the queue.
 > - **Checkpoints:** Mentor sync every **3 weeks** (6 issues) • Epitech follow-up every **6 weeks** (12 issues).
 > - **Scope rule:** All issues are calibrated to roughly the same small-to-medium size (1 focused PR). Almost every week pairs one backend/infra issue with one visual frontend issue so there is always something demonstrable in weekly team meetings.
@@ -22,12 +22,12 @@
 
 | Phase | Weeks | Issues | Target Checkpoint | Focus |
 | :--- | :---: | :---: | :--- | :--- |
-| **Phase 1 - CI, API Docs & Complete User Account** | W1 - W3 | `WEB-01` → `WEB-06` | **Mentor Follow-up #1** (End of W3) | Green CI, Swagger, Password Reset, User Profile & Account Settings, Global Nav |
-| **Phase 2 - Pillar 1: Showcase & Desktop Downloads** | W4 - W6 | `WEB-07` → `WEB-12` | **Mentor Follow-up #2 & Epitech Follow-up #1** (End of W6) | Desktop Releases API, OS-aware `/download` page, Changelog, Rich Landing v2 & Docs/FAQ |
-| **Phase 3 - Pillar 2: Free Plugin Marketplace (Part 1: Read & Discover)** | W7 - W9 | `WEB-13` → `WEB-18` | **Mentor Follow-up #3** (End of W9) | Plugin DB Schema, Catalog & Search API, `/marketplace` Browse UI, `/marketplace/[slug]` Detail UI |
-| **Phase 4 - Pillar 2: Free Plugin Marketplace (Part 2: Publish, Desktop Sync & Reviews)** | W10 - W12 | `WEB-19` → `WEB-24` | **Mentor Follow-up #4 & Epitech Follow-up #2** (End of W12) | Binary Upload & Storage, Creator Publish Studio, Creator Dashboard, Ratings/Reviews & Desktop App API |
-| **Phase 5 - Pillar 3: Community Forum** | W13 - W15 | `WEB-25` → `WEB-30` | **Mentor Follow-up #5** (End of W15) | Forum DB Schema, Threads & Replies API, `/forum` Hub, Thread Discussion UI, Votes/Solved & Plugin Links |
-| **Phase 6 - Moderation, Production Deployment & Optional Monetization** | W16 - W18 | `WEB-31` → `WEB-36` | **Mentor Follow-up #6 & Epitech Follow-up #3** (End of W18) | Admin Moderation, Production Docker & Deployment, SEO/Rate-Limiting, Optional Stripe Paid Plugins |
+| **Phase 1 - CI, API Docs & Complete User Account** | W1 - W3 | `NEB-104` → `NEB-109` | **Mentor Follow-up #1** (End of W3) | Green CI, Swagger, Password Reset, User Profile & Account Settings, Global Nav |
+| **Phase 2 - Pillar 1: Showcase & Desktop Downloads** | W4 - W6 | `NEB-110` → `NEB-115` | **Mentor Follow-up #2 & Epitech Follow-up #1** (End of W6) | Desktop Releases API, OS-aware `/download` page, Changelog, Rich Landing v2 & Docs/FAQ |
+| **Phase 3 - Pillar 2: Free Plugin Marketplace (Part 1: Read & Discover)** | W7 - W9 | `NEB-116` → `NEB-121` | **Mentor Follow-up #3** (End of W9) | Plugin DB Schema, Catalog & Search API, `/marketplace` Browse UI, `/marketplace/[slug]` Detail UI |
+| **Phase 4 - Pillar 2: Free Plugin Marketplace (Part 2: Publish, Desktop Sync & Reviews)** | W10 - W12 | `NEB-122` → `NEB-127` | **Mentor Follow-up #4 & Epitech Follow-up #2** (End of W12) | Binary Upload & Storage, Creator Publish Studio, Creator Dashboard, Ratings/Reviews & Desktop App API |
+| **Phase 5 - Pillar 3: Community Forum** | W13 - W15 | `NEB-128` → `NEB-133` | **Mentor Follow-up #5** (End of W15) | Forum DB Schema, Threads & Replies API, `/forum` Hub, Thread Discussion UI, Votes/Solved & Plugin Links |
+| **Phase 6 - Moderation, Production Deployment & Optional Monetization** | W16 - W18 | `NEB-134` → `NEB-139` | **Mentor Follow-up #6 & Epitech Follow-up #3** (End of W18) | Admin Moderation, Production Docker & Deployment, SEO/Rate-Limiting, Optional Stripe Paid Plugins |
 
 ---
 
@@ -36,33 +36,33 @@
 ### Phase 1 - CI, API Docs & Complete User Account (Weeks 1-3)
 
 #### Week 1 - Tooling & API Contract
-- [ ] **`WEB-01` - Fix GitHub Actions CI pipeline & E2E PostgreSQL service**
+- [ ] **[`NEB-104`](https://linear.app/nebula-app-eip/issue/NEB-104) - Fix GitHub Actions CI pipeline & E2E PostgreSQL service**
   - **Type:** Infra / CI
-  - **Branch:** `web-01-fix-ci-pipeline`
+  - **Branch:** `neb-104-fix-github-actions-ci-pipeline-and-e2e-postgresql`
   - **Scope:** Add a PostgreSQL service container and test environment variables to `.github/workflows/ci.yml`, run `npm run prisma:generate` and migrations before `npm run build` and `npm run test:e2e`, and verify both `backend` and `frontend` CI jobs pass on pull requests.
-- [ ] **`WEB-02` - Integrate Swagger / OpenAPI interactive documentation (`/api/docs`)**
+- [ ] **[`NEB-105`](https://linear.app/nebula-app-eip/issue/NEB-105) - Integrate Swagger / OpenAPI interactive documentation (`/api/docs`)**
   - **Type:** Backend
-  - **Branch:** `web-02-swagger-openapi`
+  - **Branch:** `neb-105-integrate-swagger-openapi-interactive-documentation`
   - **Scope:** Implement ADR-07 by installing `@nestjs/swagger`, configuring the OpenAPI document at `/api/docs`, and annotating `health` and `auth` controllers/DTOs with clean request, response, and cookie-auth schemas.
 
 #### Week 2 - Password Recovery End-to-End
-- [ ] **`WEB-03` - Backend password reset token flow & dev mailer (Mailpit)**
+- [ ] **[`NEB-106`](https://linear.app/nebula-app-eip/issue/NEB-106) - Backend password reset token flow & dev mailer (Mailpit)**
   - **Type:** Backend + Infra
-  - **Branch:** `web-03-password-reset-backend`
+  - **Branch:** `neb-106-backend-password-reset-token-flow-and-local-mailpit`
   - **Scope:** Add a `PasswordResetToken` model (hashed single-use token with expiration), add Mailpit to `docker-compose.yml` for local email capture, and implement `POST /auth/forgot-password` and `POST /auth/reset-password` with unit tests.
-- [ ] **`WEB-04` - Connect `/forgot-password` and build `/reset-password` spatial UI**
+- [ ] **[`NEB-107`](https://linear.app/nebula-app-eip/issue/NEB-107) - Connect `/forgot-password` and build `/reset-password` spatial UI**
   - **Type:** Frontend
-  - **Branch:** `web-04-password-reset-frontend`
+  - **Branch:** `neb-107-connect-forgot-password-and-build-reset-password`
   - **Scope:** Wire `/forgot-password` to the new backend endpoint with confirmation feedback, and create the `/reset-password?token=...` spatial page to set a new password and redirect to `/sign-in`.
 
 #### Week 3 - Global Navigation & User Account Settings *(🎯 Mentor Follow-up #1)*
-- [ ] **`WEB-05` - User profile & account management API**
+- [ ] **[`NEB-108`](https://linear.app/nebula-app-eip/issue/NEB-108) - User profile & account management API**
   - **Type:** Backend
-  - **Branch:** `web-05-user-profile-api`
+  - **Branch:** `neb-108-user-profile-and-account-management-api`
   - **Scope:** Add `GET /users/:username` (public creator profile metadata) and authenticated endpoints `PATCH /users/me` (display name, bio, avatar URL), `PATCH /users/me/password`, `GET /users/me/oauth`, and `DELETE /users/me` with unit/e2e tests.
-- [ ] **`WEB-06` - Global navigation bar & `/settings` account page**
+- [ ] **[`NEB-109`](https://linear.app/nebula-app-eip/issue/NEB-109) - Global navigation bar & `/settings` account page**
   - **Type:** Frontend
-  - **Branch:** `web-06-nav-and-account-settings`
+  - **Branch:** `neb-109-global-navigation-bar-and-settings-account-page`
   - **Scope:** Upgrade `SiteHeader` with top-level links (`Download`, `Marketplace`, `Forum`) and an authenticated user menu, plus build `/settings` (profile info, password change, connected Google/GitHub badges, danger zone).
 
 ---
@@ -70,33 +70,33 @@
 ### Phase 2 - Pillar 1: Showcase & Desktop Application Downloads (Weeks 4-6)
 
 #### Week 4 - Desktop Release Management & Download Page
-- [ ] **`WEB-07` - Desktop releases & version metadata API**
+- [ ] **[`NEB-110`](https://linear.app/nebula-app-eip/issue/NEB-110) - Desktop releases & version metadata API**
   - **Type:** Backend
-  - **Branch:** `web-07-desktop-releases-api`
+  - **Branch:** `neb-110-desktop-releases-and-version-metadata-api`
   - **Scope:** Create a `DesktopRelease` & `ReleaseAsset` model (or cached GitHub Releases synchronization service for `Nebula-EIP/Nebula-App`) exposing `GET /releases/latest` and `GET /releases` with per-OS download URLs (Linux, Windows), SHA256 checksums, file sizes, and release notes.
-- [ ] **`WEB-08` - OS-aware `/download` page & release history**
+- [ ] **[`NEB-111`](https://linear.app/nebula-app-eip/issue/NEB-111) - OS-aware `/download` page & release history**
   - **Type:** Frontend
-  - **Branch:** `web-08-download-page`
+  - **Branch:** `neb-111-os-aware-download-page-and-release-history-ui`
   - **Scope:** Build `/download` featuring automatic client OS detection for the primary download CTA, system requirements, quick installation instructions, checksum display, and an expandable changelog of previous versions.
 
 #### Week 5 - Showcase Polish & Interactive Editor Preview
-- [ ] **`WEB-09` - Interactive nodal demo section on the Landing Page**
+- [ ] **[`NEB-112`](https://linear.app/nebula-app-eip/issue/NEB-112) - Interactive nodal demo section on the Landing Page**
   - **Type:** Frontend
-  - **Branch:** `web-09-landing-interactive-demo`
+  - **Branch:** `neb-112-interactive-nodal-demo-section-on-the-landing-page`
   - **Scope:** Upgrade `/` using `SpatialCanvas` so visitors can drag sample C++ logic nodes on the landing page and preview the corresponding generated C++ snippet side-by-side, linking primary CTAs to `/download` and `/marketplace`.
-- [ ] **`WEB-10` - Getting Started, FAQ & External Docs integration page**
+- [ ] **[`NEB-113`](https://linear.app/nebula-app-eip/issue/NEB-113) - Getting Started, FAQ & External Docs integration page**
   - **Type:** Frontend
-  - **Branch:** `web-10-about-and-faq-page`
+  - **Branch:** `neb-113-getting-started-faq-and-external-documentation`
   - **Scope:** Add `/learn` (or `/faq`) using the design system `Accordion` and `Card` components to explain Nebula's modular nodal workflow, link cleanly to the Docusaurus documentation (`nebula-eip.github.io/Nebula-App`), and answer common setup questions.
 
 #### Week 6 - Public Creator Profiles & Milestone Polish *(🎯 Mentor Follow-up #2 & Epitech Follow-up #1)*
-- [ ] **`WEB-11` - Public user profile page (`/u/[username]`)**
+- [ ] **[`NEB-114`](https://linear.app/nebula-app-eip/issue/NEB-114) - Public user profile page (`/u/[username]`)**
   - **Type:** Frontend + Backend
-  - **Branch:** `web-11-public-user-profile`
+  - **Branch:** `neb-114-public-creator-profile-api-and-uusername-page`
   - **Scope:** Add unique `username` handle support on `User` and build `/u/[username]` showing user bio, join date, published plugins placeholder, and recent forum activity placeholder.
-- [ ] **`WEB-12` - Pillar 1 E2E tests, responsive polish & first `dev` → `main` release**
+- [ ] **[`NEB-115`](https://linear.app/nebula-app-eip/issue/NEB-115) - Pillar 1 E2E tests, responsive polish & first `dev` → `main` release**
   - **Type:** QA / Fullstack
-  - **Branch:** `web-12-pillar-1-polish`
+  - **Branch:** `neb-115-pillar-1-e2e-test-suite-responsive-polish-and-first`
   - **Scope:** Add backend E2E tests for auth/profile/releases, audit mobile responsiveness and dark/light theme contrast across all public & auth pages, and merge a clean Milestone 1 release into `main`.
 
 ---
@@ -104,33 +104,33 @@
 ### Phase 3 - Pillar 2: Free Plugin Marketplace - Browse & Discover (Weeks 7-9)
 
 #### Week 7 - Marketplace Data Model & Read API
-- [ ] **`WEB-13` - Prisma schema for Plugins, Versions, Categories & Dependencies**
+- [ ] **[`NEB-116`](https://linear.app/nebula-app-eip/issue/NEB-116) - Prisma schema for Plugins, Versions, Categories & Dependencies**
   - **Type:** Backend (DB)
-  - **Branch:** `web-13-marketplace-prisma-schema`
+  - **Branch:** `neb-116-prisma-schema-and-seed-data-for-plugins-versions-and`
   - **Scope:** Design and migrate `Plugin` (`slug`, `name`, `tagline`, `description` Markdown, `authorId`, `category`, `tags`, `downloadsCount`), `PluginVersion` (`semver`, `changelog`, `nebulaMinVersion`, `platform`, `filePath`, `fileSize`, `sha256`), and `PluginDependency`, plus a seed script with realistic sample C/C++ modules.
-- [ ] **`WEB-14` - Public Marketplace catalog, search, filter & detail API**
+- [ ] **[`NEB-117`](https://linear.app/nebula-app-eip/issue/NEB-117) - Public Marketplace catalog, search, filter & detail API**
   - **Type:** Backend
-  - **Branch:** `web-14-marketplace-read-api`
+  - **Branch:** `neb-117-public-marketplace-catalog-search-filter-and-plugin`
   - **Scope:** Implement `GET /plugins` (search query, category/tag/OS filtering, sort by popular/newest/updated, cursor or page pagination) and `GET /plugins/:slug` (full details, versions list, author info, dependencies) documented in Swagger.
 
 #### Week 8 - Marketplace Catalog & Plugin Detail Pages
-- [ ] **`WEB-15` - `/marketplace` catalog page with search, filters & pagination**
+- [ ] **[`NEB-118`](https://linear.app/nebula-app-eip/issue/NEB-118) - `/marketplace` catalog page with search, filters & pagination**
   - **Type:** Frontend
-  - **Branch:** `web-15-marketplace-catalog-ui`
+  - **Branch:** `neb-118-marketplace-catalog-page-with-search-filters-and`
   - **Scope:** Build `/marketplace` using `SearchInput`, `Select`, category pills, plugin `Card` grid (author, tags, download count, rating), empty states, and `Pagination`.
-- [ ] **`WEB-16` - `/marketplace/[slug]` plugin detail page**
+- [ ] **[`NEB-119`](https://linear.app/nebula-app-eip/issue/NEB-119) - `/marketplace/[slug]` plugin detail page**
   - **Type:** Frontend
-  - **Branch:** `web-16-marketplace-detail-ui`
+  - **Branch:** `neb-119-marketplaceslug-plugin-detail-page-with-markdown`
   - **Scope:** Build `/marketplace/[slug]` with rendered Markdown README, sidebar metadata (latest version, compatible Nebula-App version, target OS, license, dependencies links), version history tab, and Download button.
 
 #### Week 9 - Free Plugin Download & Desktop App API Contract *(🎯 Mentor Follow-up #3)*
-- [ ] **`WEB-17` - Plugin binary download endpoint & download counter tracking**
+- [ ] **[`NEB-120`](https://linear.app/nebula-app-eip/issue/NEB-120) - Plugin binary download endpoint & download counter tracking**
   - **Type:** Backend
-  - **Branch:** `web-17-plugin-download-endpoint`
+  - **Branch:** `neb-120-plugin-binary-download-endpoint-and-download-counter`
   - **Scope:** Implement `GET /plugins/:slug/versions/:version/download` streaming the module archive/binary, verifying integrity headers, and incrementing download statistics safely.
-- [ ] **`WEB-18` - Desktop-App Marketplace integration endpoints & user library**
+- [ ] **[`NEB-121`](https://linear.app/nebula-app-eip/issue/NEB-121) - Desktop-App Marketplace integration endpoints & user library**
   - **Type:** Fullstack
-  - **Branch:** `web-18-user-plugin-library`
+  - **Branch:** `neb-121-user-plugin-library-and-desktop-app-synchronization`
   - **Scope:** Add `UserInstalledPlugin` bookmarking/"Add to my library" (`POST/DELETE /plugins/:slug/library`, `GET /users/me/library`) so logged-in users can save plugins on the web and sync their plugin list from `Nebula-App`.
 
 ---
@@ -138,33 +138,33 @@
 ### Phase 4 - Pillar 2: Free Plugin Marketplace - Creator Publishing & Reviews (Weeks 10-12)
 
 #### Week 10 - Secure File Upload & Plugin Publishing API
-- [ ] **`WEB-19` - Authenticated plugin & version publishing API with archive validation**
+- [ ] **[`NEB-122`](https://linear.app/nebula-app-eip/issue/NEB-122) - Authenticated plugin & version publishing API with archive validation**
   - **Type:** Backend
-  - **Branch:** `web-19-plugin-publish-api`
+  - **Branch:** `neb-122-authenticated-plugin-and-version-publishing-api-with`
   - **Scope:** Implement `POST /plugins` (create listing), `PATCH /plugins/:slug` (edit metadata), and `POST /plugins/:slug/versions` (multipart upload of `.zip`/`.tar.gz`/`.so`/`.dll` package with size limits, extension/MIME checks, SHA256 calculation, and local/S3-compatible storage abstraction).
-- [ ] **`WEB-20` - Creator Publish Studio UI (`/marketplace/publish`)**
+- [ ] **[`NEB-123`](https://linear.app/nebula-app-eip/issue/NEB-123) - Creator Publish Studio UI (`/marketplace/publish`)**
   - **Type:** Frontend
-  - **Branch:** `web-20-creator-publish-ui`
+  - **Branch:** `neb-123-creator-publish-studio-ui-marketplacepublish`
   - **Scope:** Build `/marketplace/publish` allowing authenticated creators to create a plugin listing (name, slug preview, category, tags, Markdown description preview) and upload their initial release binary.
 
 #### Week 11 - Creator Dashboard & Version Management
-- [ ] **`WEB-21` - Creator dashboard (`/dashboard/plugins`) & release new version UI**
+- [ ] **[`NEB-124`](https://linear.app/nebula-app-eip/issue/NEB-124) - Creator dashboard (`/dashboard/plugins`) & release new version UI**
   - **Type:** Frontend
-  - **Branch:** `web-21-creator-dashboard-ui`
+  - **Branch:** `neb-124-creator-dashboard-dashboardplugins-and-new-version`
   - **Scope:** Build a creator workspace showing the user's published plugins, total downloads, metadata editor, and a "Publish new version" form (semver, changelog, binary upload, dependencies selector).
-- [ ] **`WEB-22` - Plugin ratings & reviews API**
+- [ ] **[`NEB-125`](https://linear.app/nebula-app-eip/issue/NEB-125) - Plugin ratings & reviews API**
   - **Type:** Backend
-  - **Branch:** `web-22-plugin-reviews-api`
+  - **Branch:** `neb-125-plugin-star-ratings-and-user-reviews-api`
   - **Scope:** Add `PluginReview` model (1-5 rating, comment, unique per user/plugin), aggregated `averageRating` on `Plugin`, and `GET / POST / DELETE /plugins/:slug/reviews` endpoints with tests.
 
 #### Week 12 - Reviews UI & Marketplace Milestone Polish *(🎯 Mentor Follow-up #4 & Epitech Follow-up #2)*
-- [ ] **`WEB-23` - Plugin reviews & star rating UI on `/marketplace/[slug]`**
+- [ ] **[`NEB-126`](https://linear.app/nebula-app-eip/issue/NEB-126) - Plugin reviews & star rating UI on `/marketplace/[slug]`**
   - **Type:** Frontend
-  - **Branch:** `web-23-plugin-reviews-ui`
+  - **Branch:** `neb-126-plugin-reviews-and-star-rating-ui-on-marketplaceslug`
   - **Scope:** Add the Reviews tab/section on `/marketplace/[slug]` with rating breakdown, review submission form for logged-in users, and edit/delete controls for the author's own review.
-- [ ] **`WEB-24` - Marketplace E2E test suite & security hardening**
+- [ ] **[`NEB-127`](https://linear.app/nebula-app-eip/issue/NEB-127) - Marketplace E2E test suite & security hardening**
   - **Type:** Backend / QA
-  - **Branch:** `web-24-marketplace-e2e-tests`
+  - **Branch:** `neb-127-marketplace-e2e-test-suite-and-authorization`
   - **Scope:** Write comprehensive E2E tests covering plugin creation, version upload, catalog filtering, downloading, and reviews; verify ownership authorization (`403` when editing another user's plugin).
 
 ---
@@ -172,33 +172,33 @@
 ### Phase 5 - Pillar 3: Community Forum (Weeks 13-15)
 
 #### Week 13 - Forum Schema & Core Threads API
-- [ ] **`WEB-25` - Prisma schema & REST API for Forum Categories, Threads & Posts**
+- [ ] **[`NEB-128`](https://linear.app/nebula-app-eip/issue/NEB-128) - Prisma schema & REST API for Forum Categories, Threads & Posts**
   - **Type:** Backend
-  - **Branch:** `web-25-forum-threads-api`
+  - **Branch:** `neb-128-prisma-schema-and-rest-api-for-forum-categories`
   - **Scope:** Add `ForumCategory` (Announcements, General, Help & C++, Showcase, Plugin Discussion), `ForumThread` (title, slug, author, optional `pluginId` link, `isPinned`, `isSolved`, `isLocked`), and `ForumPost` (Markdown body, author, timestamps) with CRUD & paginated listing endpoints.
-- [ ] **`WEB-26` - `/forum` community hub & category/search filtering UI**
+- [ ] **[`NEB-129`](https://linear.app/nebula-app-eip/issue/NEB-129) - `/forum` community hub & category/search filtering UI**
   - **Type:** Frontend
-  - **Branch:** `web-26-forum-hub-ui`
+  - **Branch:** `neb-129-forum-community-hub-with-categories-search-and`
   - **Scope:** Build `/forum` displaying categories, search bar, filter tabs (Latest, Unanswered, Solved), thread cards with reply count, author badge, linked plugin tag, and pagination.
 
 #### Week 14 - Thread Discussions & Creating Topics
-- [ ] **`WEB-27` - `/forum/new` thread composer & `/forum/t/[id]` discussion page**
+- [ ] **[`NEB-130`](https://linear.app/nebula-app-eip/issue/NEB-130) - `/forum/new` thread composer & `/forum/t/[id]` discussion page**
   - **Type:** Frontend
-  - **Branch:** `web-27-forum-thread-discussion-ui`
+  - **Branch:** `neb-130-forumnew-thread-composer-and-forumtid-discussion`
   - **Scope:** Build `/forum/new` (category picker, optional plugin selector, Markdown editor + preview) and `/forum/t/[id]` showing the original post, chronological replies, `CommentBubble`/card styling, and inline reply composer.
-- [ ] **`WEB-28` - Upvotes, "Mark as Solved" & edit/delete post controls**
+- [ ] **[`NEB-131`](https://linear.app/nebula-app-eip/issue/NEB-131) - Upvotes, "Mark as Solved" & edit/delete post controls**
   - **Type:** Fullstack
-  - **Branch:** `web-28-forum-votes-and-solved`
+  - **Branch:** `neb-131-forum-post-upvotes-accepted-solution-status-and`
   - **Scope:** Add `ForumPostVote` endpoint + UI toggle, allow thread authors to mark a reply as the accepted solution (highlighting it at the top), and allow users to edit or delete their own posts with `ConfirmationDialog`.
 
 #### Week 15 - Ecosystem Cross-Linking *(🎯 Mentor Follow-up #5)*
-- [ ] **`WEB-29` - Bridge Marketplace & Forum ("Discussions" tab on each Plugin)**
+- [ ] **[`NEB-132`](https://linear.app/nebula-app-eip/issue/NEB-132) - Bridge Marketplace & Forum ("Discussions" tab on each Plugin)**
   - **Type:** Fullstack
-  - **Branch:** `web-29-plugin-forum-bridge`
+  - **Branch:** `neb-132-bridge-marketplace-and-forum-with-a-discussions-tab`
   - **Scope:** Add a "Discussions" tab on `/marketplace/[slug]` listing forum threads tagged with that plugin and a "Ask a question about this plugin" shortcut pre-filling `/forum/new`.
-- [ ] **`WEB-30` - Enrich Public Profile (`/u/[username]`) with Plugins & Forum activity**
+- [ ] **[`NEB-133`](https://linear.app/nebula-app-eip/issue/NEB-133) - Enrich Public Profile (`/u/[username]`) with Plugins & Forum activity**
   - **Type:** Fullstack
-  - **Branch:** `web-30-profile-ecosystem-activity`
+  - **Branch:** `neb-133-enrich-public-profile-uusername-with-plugins-and`
   - **Scope:** Connect `/u/[username]` to real published plugins, total plugin downloads, and recent forum threads/solutions authored by that user.
 
 ---
@@ -206,31 +206,31 @@
 ### Phase 6 - Moderation, Deployment & Optional Monetization (Weeks 16-18+)
 
 #### Week 16 - Roles, Moderation & Production Containers
-- [ ] **`WEB-31` - User roles (`USER` / `ADMIN`), content reporting & basic moderation**
+- [ ] **[`NEB-134`](https://linear.app/nebula-app-eip/issue/NEB-134) - User roles (`USER` / `ADMIN`), content reporting & basic moderation**
   - **Type:** Fullstack
-  - **Branch:** `web-31-roles-and-moderation`
+  - **Branch:** `neb-134-user-roles-user-admin-content-reporting-and`
   - **Scope:** Add `role` to `User`, admin guards to pin/lock/delete abusive forum threads or unpublish malicious plugins, and a simple "Report" action for community members.
-- [ ] **`WEB-32` - Production Dockerfiles, healthchecks & deployment pipeline**
+- [ ] **[`NEB-135`](https://linear.app/nebula-app-eip/issue/NEB-135) - Production Dockerfiles, healthchecks & deployment pipeline**
   - **Type:** Infra / DevOps
-  - **Branch:** `web-32-production-containers`
+  - **Branch:** `neb-135-production-multi-stage-dockerfiles-healthchecks-and`
   - **Scope:** Implement ADR-05 production multi-stage `Dockerfile`s for `backend` and `frontend`, production Compose / reverse-proxy config, automatic Prisma migration on boot, and deployment workflow.
 
 #### Week 17 - Hardening, SEO & Final Polish
-- [ ] **`WEB-33` - API rate limiting, Helmet security headers & upload quotas**
+- [ ] **[`NEB-136`](https://linear.app/nebula-app-eip/issue/NEB-136) - API rate limiting, Helmet security headers & upload quotas**
   - **Type:** Backend
-  - **Branch:** `web-33-security-rate-limiting`
+  - **Branch:** `neb-136-api-rate-limiting-nestjsthrottler-helmet-security`
   - **Scope:** Add `@nestjs/throttler` (strict limits on auth, password reset, and file uploads), HTTP security headers, and structured request logging.
-- [ ] **`WEB-34` - SEO metadata, OpenGraph social cards, sitemap & custom 404/500 pages**
+- [ ] **[`NEB-137`](https://linear.app/nebula-app-eip/issue/NEB-137) - SEO metadata, OpenGraph social cards, sitemap & custom 404/500 pages**
   - **Type:** Frontend
-  - **Branch:** `web-34-seo-and-error-pages`
+  - **Branch:** `neb-137-seo-metadata-dynamic-opengraph-cards-sitemap-and`
   - **Scope:** Add dynamic OpenGraph metadata for plugins and forum threads, `sitemap.ts`, `robots.ts`, and nodal-themed `not-found.tsx` / `error.tsx` pages.
 
 #### Week 18 (Stretch / Optional Backlog) - Paid Plugins & Stripe Monetization *(🎯 Mentor Follow-up #6 & Epitech Follow-up #3)*
-- [ ] **`WEB-35` - Stripe Checkout & Webhook integration for paid plugins**
+- [ ] **[`NEB-138`](https://linear.app/nebula-app-eip/issue/NEB-138) - Stripe Checkout & Webhook integration for paid plugins**
   - **Type:** Backend
-  - **Branch:** `web-35-stripe-paid-plugins-api`
+  - **Branch:** `neb-138-stripe-checkout-and-webhook-integration-for-optional`
   - **Scope:** Add optional `priceCents` to `Plugin`, `PluginPurchase` table, Stripe Checkout session creation, webhook signature verification, and purchase-gated binary download checks.
-- [ ] **`WEB-36` - Paid plugin purchase flow, price filters & purchase history UI**
+- [ ] **[`NEB-139`](https://linear.app/nebula-app-eip/issue/NEB-139) - Paid plugin purchase flow, price filters & purchase history UI**
   - **Type:** Frontend
-  - **Branch:** `web-36-stripe-paid-plugins-ui`
+  - **Branch:** `neb-139-paid-plugin-purchase-flow-price-filters-and-purchase`
   - **Scope:** Add Free/Paid filter on `/marketplace`, "Buy plugin" CTA redirecting to Stripe Checkout, post-purchase success screen, and a "Purchased plugins" section in `/settings`.

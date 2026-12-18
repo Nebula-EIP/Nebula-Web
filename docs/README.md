@@ -1,18 +1,18 @@
-# Nebula-Web — Documentation
+# Nebula-Web - Documentation
 
 This folder gathers the architecture and stack decisions made for **Nebula-Web**.
 
 Each document follows a lightweight **ADR** (Architecture Decision Record) format:
 
-- **Context** — what problem we were solving
-- **Options considered** — the alternatives we looked at
-- **Decision** — what we picked
-- **Pros / Cons** — honest trade-offs
-- **Status** — accepted / superseded
+- **Context** - what problem we were solving
+- **Options considered** - the alternatives we looked at
+- **Decision** - what we picked
+- **Pros / Cons** - honest trade-offs
+- **Status** - accepted / superseded
 
 ## Product Roadmap
 
-- [**ROADMAP.md**](./ROADMAP.md) — Full weekly planning and issue backlog (`WEB-01` → `WEB-36`), aligned with 3-week mentor syncs and 6-week Epitech follow-ups.
+- [**ROADMAP.md**](./ROADMAP.md) - Full weekly planning and issue backlog (`NEB-104` to `NEB-139` in Linear), aligned with 3-week mentor syncs and 6-week Epitech follow-ups.
 
 ## Architecture Decision Records (ADRs)
 
@@ -29,6 +29,6 @@ Each document follows a lightweight **ADR** (Architecture Decision Record) forma
 
 ## How to read this
 
-These documents are written for someone (future you, a new contributor, a reviewer) who wants to understand **why** the project looks the way it does — not just what it does. They are intentionally honest about the downsides of each choice.
+These documents are written for someone (future you, a new contributor, a reviewer) who wants to understand **why** the project looks the way it does - not just what it does. They are intentionally honest about the downsides of each choice.
 
-If a decision is ever revisited, **don't delete the old document** — mark it `Superseded by ADR-XX` and add the new one. The history is the point.
+If a decision is ever revisited, **don't delete the old document** - mark it `Superseded by ADR-XX` and add the new one. The history is the point.
