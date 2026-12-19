@@ -66,6 +66,7 @@ The local services are then available at:
 |---|---|
 | Frontend | <http://localhost:3000> |
 | Backend | <http://localhost:3001> |
+| Swagger UI | <http://localhost:3001/api/docs> |
 | Adminer | <http://localhost:8080> |
 | PostgreSQL | `localhost:5432` |
 
