@@ -11,26 +11,40 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import {
+  ApiBadRequestResponse,
+  ApiConflictResponse,
+  ApiCookieAuth,
+  ApiCreatedResponse,
+  ApiFoundResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiQuery,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 import type { Request, Response } from 'express';
+import { randomBytes } from 'node:crypto';
+import { PublicUserDto } from '../users/dto/public-user.dto';
 import type { PublicUser } from '../users/user.types';
-import { AuthService } from './auth.service';
 import {
   createSessionCookieOptions,
   SESSION_COOKIE_NAME,
 } from './auth.constants';
+import { AuthService } from './auth.service';
 import type { AuthenticatedRequest } from './auth.types';
 import { SignInDto } from './dto/sign-in.dto';
 import { SignUpDto } from './dto/sign-up.dto';
-import { SessionAuthGuard } from './session-auth.guard';
-
-import { randomBytes } from 'node:crypto';
 import {
   createOAuthStateCookieOptions,
   OAUTH_STATE_COOKIE_NAME,
 } from './oauth.constants';
 import { OAuthService } from './oauth.service';
 import type { OAuthProvider } from './oauth.types';
+import { SessionAuthGuard } from './session-auth.guard';
 
+@ApiTags('Authentication')
 @Controller('auth')
 export class AuthController {
   private readonly production: boolean;
@@ -46,6 +60,18 @@ export class AuthController {
   }
 
   @Post('sign-up')
+  @ApiOperation({ summary: 'Register a new account with email and password' })
+  @ApiCreatedResponse({
+    description: 'Account created and HTTP-only session cookie set.',
+    type: PublicUserDto,
+  })
+  @ApiBadRequestResponse({
+    description: 'Request body failed validation rules.',
+  })
+  @ApiConflictResponse({
+    description:
+      'An account already exists for this email address (EMAIL_ALREADY_EXISTS).',
+  })
   async signUp(
     @Body() input: SignUpDto,
     @Res({ passthrough: true }) response: Response,
@@ -57,6 +83,17 @@ export class AuthController {
 
   @Post('sign-in')
   @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Sign in with email and password' })
+  @ApiOkResponse({
+    description: 'Authenticated successfully and HTTP-only session cookie set.',
+    type: PublicUserDto,
+  })
+  @ApiBadRequestResponse({
+    description: 'Request body failed validation rules.',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Invalid email or password.',
+  })
   async signIn(
     @Body() input: SignInDto,
     @Res({ passthrough: true }) response: Response,
@@ -68,6 +105,10 @@ export class AuthController {
 
   @Post('sign-out')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Sign out and clear the session cookie' })
+  @ApiNoContentResponse({
+    description: 'Session cookie cleared.',
+  })
   signOut(@Res({ passthrough: true }) response: Response): void {
     response.clearCookie(
       SESSION_COOKIE_NAME,
@@ -77,16 +118,53 @@ export class AuthController {
 
   @Get('me')
   @UseGuards(SessionAuthGuard)
+  @ApiCookieAuth(SESSION_COOKIE_NAME)
+  @ApiOperation({ summary: 'Get the currently authenticated user' })
+  @ApiOkResponse({
+    description: 'Authenticated user public profile.',
+    type: PublicUserDto,
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Missing, invalid, or expired session cookie.',
+  })
   getCurrentUser(@Req() request: AuthenticatedRequest): PublicUser {
     return request.user;
   }
 
   @Get('google')
+  @ApiOperation({ summary: 'Initiate Google OAuth2 authorization redirect' })
+  @ApiFoundResponse({
+    description:
+      'Sets OAuth CSRF state cookie and redirects to Google authorization screen.',
+  })
   initiateGoogle(@Res() response: Response): void {
     this.handleOAuthInitiate('google', response);
   }
 
   @Get('google/callback')
+  @ApiOperation({ summary: 'Handle Google OAuth2 callback' })
+  @ApiQuery({
+    name: 'code',
+    required: false,
+    type: String,
+    description: 'Authorization code returned by Google.',
+  })
+  @ApiQuery({
+    name: 'state',
+    required: false,
+    type: String,
+    description: 'CSRF protection state token.',
+  })
+  @ApiQuery({
+    name: 'error',
+    required: false,
+    type: String,
+    description: 'OAuth error code if authorization was denied.',
+  })
+  @ApiFoundResponse({
+    description:
+      'Validates OAuth state, sets session cookie on success, and redirects to the frontend.',
+  })
   async handleGoogleCallback(
     @Req() request: Request,
     @Res() response: Response,
@@ -105,11 +183,39 @@ export class AuthController {
   }
 
   @Get('github')
+  @ApiOperation({ summary: 'Initiate GitHub OAuth2 authorization redirect' })
+  @ApiFoundResponse({
+    description:
+      'Sets OAuth CSRF state cookie and redirects to GitHub authorization screen.',
+  })
   initiateGithub(@Res() response: Response): void {
     this.handleOAuthInitiate('github', response);
   }
 
   @Get('github/callback')
+  @ApiOperation({ summary: 'Handle GitHub OAuth2 callback' })
+  @ApiQuery({
+    name: 'code',
+    required: false,
+    type: String,
+    description: 'Authorization code returned by GitHub.',
+  })
+  @ApiQuery({
+    name: 'state',
+    required: false,
+    type: String,
+    description: 'CSRF protection state token.',
+  })
+  @ApiQuery({
+    name: 'error',
+    required: false,
+    type: String,
+    description: 'OAuth error code if authorization was denied.',
+  })
+  @ApiFoundResponse({
+    description:
+      'Validates OAuth state, sets session cookie on success, and redirects to the frontend.',
+  })
   async handleGithubCallback(
     @Req() request: Request,
     @Res() response: Response,
