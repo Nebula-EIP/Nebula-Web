@@ -40,7 +40,7 @@
   - **Type:** Infra / CI
   - **Branch:** `neb-104-fix-github-actions-ci-pipeline-and-e2e-postgresql`
   - **Scope:** Add a PostgreSQL service container and test environment variables to `.github/workflows/ci.yml`, run `npm run prisma:generate` and migrations before `npm run build` and `npm run test:e2e`, and verify both `backend` and `frontend` CI jobs pass on pull requests.
-- [ ] **[`NEB-105`](https://linear.app/nebula-app-eip/issue/NEB-105) - Integrate Swagger / OpenAPI interactive documentation (`/api/docs`)**
+- [x] **[`NEB-105`](https://linear.app/nebula-app-eip/issue/NEB-105) - Integrate Swagger / OpenAPI interactive documentation (`/api/docs`)**
   - **Type:** Backend
   - **Branch:** `neb-105-integrate-swagger-openapi-interactive-documentation`
   - **Scope:** Implement ADR-07 by installing `@nestjs/swagger`, configuring the OpenAPI document at `/api/docs`, and annotating `health` and `auth` controllers/DTOs with clean request, response, and cookie-auth schemas.
