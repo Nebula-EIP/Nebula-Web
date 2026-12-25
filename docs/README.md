@@ -12,7 +12,7 @@ Each document follows a lightweight **ADR** (Architecture Decision Record) forma
 
 ## Product Roadmap
 
-- [**ROADMAP.md**](./ROADMAP.md) - Full weekly planning and issue backlog (`NEB-104` to `NEB-139` in Linear), aligned with 3-week mentor syncs and 6-week Epitech follow-ups.
+- [**ROADMAP.md**](./ROADMAP.md) - Full weekly planning and issue backlog (`NEB-104` to `NEB-139` in Linear), aligned with 4-week mentor syncs and 6-week Epitech follow-ups.
 
 ## Architecture Decision Records (ADRs)
 
