@@ -46,7 +46,7 @@
   - **Scope:** Implement ADR-07 by installing `@nestjs/swagger`, configuring the OpenAPI document at `/api/docs`, and annotating `health` and `auth` controllers/DTOs with clean request, response, and cookie-auth schemas.
 
 #### Week 2 - Password Recovery End-to-End
-- [ ] **[`NEB-106`](https://linear.app/nebula-app-eip/issue/NEB-106) - Backend password reset token flow & dev mailer (Mailpit)**
+- [x] **[`NEB-106`](https://linear.app/nebula-app-eip/issue/NEB-106) - Backend password reset token flow & dev mailer (Mailpit)**
   - **Type:** Backend + Infra
   - **Branch:** `neb-106-backend-password-reset-token-flow-and-local-mailpit`
   - **Scope:** Add a `PasswordResetToken` model (hashed single-use token with expiration), add Mailpit to `docker-compose.yml` for local email capture, and implement `POST /auth/forgot-password` and `POST /auth/reset-password` with unit tests.
