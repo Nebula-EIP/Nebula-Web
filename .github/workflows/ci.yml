@@ -36,12 +36,26 @@ jobs:
           --health-interval=5s
           --health-timeout=5s
           --health-retries=5
+      mailpit:
+        image: axllent/mailpit:v1.35.1
+        ports:
+          - 1025:1025
+          - 8025:8025
+        options: >-
+          --health-cmd="/mailpit readyz"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=5
     env:
       NODE_ENV: test
       PORT: '3001'
       FRONTEND_URL: http://localhost:3000
       DATABASE_URL: postgresql://nebula:nebula@localhost:5432/nebula_test
       JWT_SECRET: ci-test-jwt-secret-key-at-least-32-chars
+      SMTP_HOST: localhost
+      SMTP_PORT: '1025'
+      SMTP_SECURE: 'false'
+      MAIL_FROM: 'Nebula <noreply@nebula-app.com>'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7

@@ -38,7 +38,7 @@ git clone https://github.com/Nebula-EIP/Nebula-Web.git
 cd Nebula-Web
 ```
 
-Start PostgreSQL and Adminer:
+Start PostgreSQL, Adminer, and Mailpit:
 
 ```bash
 docker compose up -d
@@ -67,6 +67,8 @@ The local services are then available at:
 | Frontend | <http://localhost:3000> |
 | Backend | <http://localhost:3001> |
 | Swagger UI | <http://localhost:3001/api/docs> |
+| Mailpit Web UI | <http://localhost:8025> |
+| Mailpit SMTP | `localhost:1025` |
 | Adminer | <http://localhost:8080> |
 | PostgreSQL | `localhost:5432` |
 
@@ -79,7 +81,7 @@ frontend/            Next.js website
   src/               Frontend source code
 docs/                Architecture decisions
 .github/workflows/   CI/CD workflows
-docker-compose.yml   Local PostgreSQL and Adminer services
+docker-compose.yml   Local PostgreSQL, Adminer, and Mailpit services
 ```
 
 ## Documentation

@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
-import type { PublicUser, UserWithPassword } from './user.types';
+import type {
+  PasswordResetTokenRecord,
+  PublicUser,
+  UserWithPassword,
+} from './user.types';
 
 const publicUserSelect = {
   id: true,
@@ -95,6 +99,103 @@ export class UsersService {
         },
       },
       select: publicUserSelect,
+    });
+  }
+
+  async createPasswordResetToken(input: {
+    userId: string;
+    tokenHash: string;
+    expiresAt: Date;
+  }): Promise<void> {
+    const now = new Date();
+
+    await this.prisma.$transaction([
+      this.prisma.passwordResetToken.updateMany({
+        where: {
+          userId: input.userId,
+          usedAt: null,
+        },
+        data: {
+          usedAt: now,
+        },
+      }),
+      this.prisma.passwordResetToken.create({
+        data: {
+          userId: input.userId,
+          tokenHash: input.tokenHash,
+          expiresAt: input.expiresAt,
+        },
+      }),
+    ]);
+  }
+
+  async findActivePasswordResetTokenByHash(
+    tokenHash: string,
+    now: Date,
+  ): Promise<PasswordResetTokenRecord | null> {
+    const record = await this.prisma.passwordResetToken.findUnique({
+      where: { tokenHash },
+      select: {
+        id: true,
+        userId: true,
+        tokenHash: true,
+        expiresAt: true,
+        usedAt: true,
+      },
+    });
+
+    if (!record || record.usedAt !== null || record.expiresAt <= now) {
+      return null;
+    }
+
+    return record;
+  }
+
+  async consumePasswordResetTokenAndUpdatePassword(input: {
+    tokenId: string;
+    userId: string;
+    passwordHash: string;
+    now: Date;
+  }): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const consumed = await tx.passwordResetToken.updateMany({
+        where: {
+          id: input.tokenId,
+          userId: input.userId,
+          usedAt: null,
+          expiresAt: {
+            gt: input.now,
+          },
+        },
+        data: {
+          usedAt: input.now,
+        },
+      });
+
+      if (consumed.count !== 1) {
+        return false;
+      }
+
+      await tx.passwordResetToken.updateMany({
+        where: {
+          userId: input.userId,
+          usedAt: null,
+        },
+        data: {
+          usedAt: input.now,
+        },
+      });
+
+      await tx.user.update({
+        where: {
+          id: input.userId,
+        },
+        data: {
+          passwordHash: input.passwordHash,
+        },
+      });
+
+      return true;
     });
   }
 }

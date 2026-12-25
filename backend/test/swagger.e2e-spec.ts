@@ -65,6 +65,8 @@ describe('Swagger / OpenAPI (e2e)', () => {
     expect(spec.paths['/auth/sign-up']).toHaveProperty('post');
     expect(spec.paths['/auth/sign-in']).toHaveProperty('post');
     expect(spec.paths['/auth/sign-out']).toHaveProperty('post');
+    expect(spec.paths['/auth/forgot-password']).toHaveProperty('post');
+    expect(spec.paths['/auth/reset-password']).toHaveProperty('post');
     expect(spec.paths['/auth/me']).toHaveProperty('get');
     expect(spec.paths['/auth/google']).toHaveProperty('get');
     expect(spec.paths['/auth/google/callback']).toHaveProperty('get');
@@ -84,9 +86,12 @@ describe('Swagger / OpenAPI (e2e)', () => {
     expect(schemas).toHaveProperty('PublicUserDto');
     expect(schemas).toHaveProperty('SignUpDto');
     expect(schemas).toHaveProperty('SignInDto');
+    expect(schemas).toHaveProperty('ForgotPasswordDto');
+    expect(schemas).toHaveProperty('ResetPasswordDto');
 
     for (const schema of Object.values(schemas)) {
       expect(schema.properties ?? {}).not.toHaveProperty('passwordHash');
+      expect(schema.properties ?? {}).not.toHaveProperty('tokenHash');
     }
   });
 

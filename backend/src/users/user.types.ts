@@ -9,3 +9,11 @@ export type UserWithPassword = PublicUser &
   Readonly<{
     passwordHash: string | null;
   }>;
+
+export type PasswordResetTokenRecord = Readonly<{
+  id: string;
+  userId: string;
+  tokenHash: string;
+  expiresAt: Date;
+  usedAt: Date | null;
+}>;

@@ -34,6 +34,8 @@ import {
 } from './auth.constants';
 import { AuthService } from './auth.service';
 import type { AuthenticatedRequest } from './auth.types';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { SignInDto } from './dto/sign-in.dto';
 import { SignUpDto } from './dto/sign-up.dto';
 import {
@@ -114,6 +116,36 @@ export class AuthController {
       SESSION_COOKIE_NAME,
       createSessionCookieOptions(this.production),
     );
+  }
+
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Request a password reset email link' })
+  @ApiNoContentResponse({
+    description:
+      'If a matching account exists, a password reset link has been sent.',
+  })
+  @ApiBadRequestResponse({
+    description: 'Request body failed validation rules.',
+  })
+  async forgotPassword(@Body() input: ForgotPasswordDto): Promise<void> {
+    await this.authService.requestPasswordReset(input);
+  }
+
+  @Post('reset-password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Reset account password using a single-use recovery token',
+  })
+  @ApiNoContentResponse({
+    description: 'Password updated and recovery token invalidated.',
+  })
+  @ApiBadRequestResponse({
+    description:
+      'Request body failed validation rules, or the reset token is invalid, expired, or already used (INVALID_OR_EXPIRED_RESET_TOKEN).',
+  })
+  async resetPassword(@Body() input: ResetPasswordDto): Promise<void> {
+    await this.authService.resetPassword(input);
   }
 
   @Get('me')
