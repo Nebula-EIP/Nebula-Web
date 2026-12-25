@@ -19,10 +19,17 @@ import {
   SpatialCanvas,
   SpatialConnection,
 } from '@/components/spatial/SpatialCanvas';
-import { ApiError, getOAuthUrl, signIn, signUp } from '@/features/auth/api';
+import {
+  ApiError,
+  getOAuthUrl,
+  requestPasswordReset,
+  resetPassword,
+  signIn,
+  signUp,
+} from '@/features/auth/api';
 import { useAuth } from '@/features/auth/AuthProvider';
 
-type AuthCommentContent = Readonly<{
+export type AuthCommentContent = Readonly<{
   message: string;
   linkLabel: string;
   href: string;
@@ -36,10 +43,13 @@ export type AuthField = Readonly<{
   autoComplete: string;
   minLength?: number;
   maxLength?: number;
+  matchesField?: string;
+  mismatchMessage?: string;
   helper?: AuthCommentContent;
 }>;
 
-export type AuthFlow = 'sign-up' | 'sign-in' | 'forgot-password';
+export type AuthFlow =
+  'sign-up' | 'sign-in' | 'forgot-password' | 'reset-password';
 
 export type AuthPageProps = Readonly<{
   flow: AuthFlow;
@@ -47,6 +57,7 @@ export type AuthPageProps = Readonly<{
   actionLabel: string;
   fields: readonly AuthField[];
   prompt: AuthCommentContent;
+  resetToken?: string;
 }>;
 
 const ACTION_BLOCK_ID = 'auth-action';
@@ -57,6 +68,7 @@ export function AuthPage({
   actionLabel,
   fields,
   prompt,
+  resetToken,
 }: AuthPageProps) {
   const router = useRouter();
   const { authenticate } = useAuth();
@@ -65,25 +77,37 @@ export function AuthPage({
     new Set(),
   );
   const [submissionError, setSubmissionError] = useState<string>();
+  const [submissionErrorLink, setSubmissionErrorLink] =
+    useState<Pick<AuthCommentContent, 'linkLabel' | 'href'>>();
+  const [confirmationMessage, setConfirmationMessage] = useState<string>();
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const oauthError = params.get('oauth_error');
+    const resetStatus = params.get('reset');
+
     if (oauthError) {
       queueMicrotask(() => {
         setSubmissionError(oauthError);
       });
+    } else if (flow === 'sign-in' && resetStatus === 'success') {
+      queueMicrotask(() => {
+        setConfirmationMessage(
+          'Your password has been updated. Sign in with your new password.',
+        );
+      });
     }
-  }, []);
+  }, [flow]);
 
   async function handleSubmission(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
 
     const nextErrors: Record<string, string> = {};
 
     for (const field of fields) {
-      const input = event.currentTarget.elements.namedItem(field.name);
+      const input = form.elements.namedItem(field.name);
       if (!(input instanceof HTMLInputElement)) continue;
 
       if (!input.value.trim()) {
@@ -93,12 +117,23 @@ export function AuthPage({
       } else if (field.minLength && input.value.length < field.minLength) {
         nextErrors[field.id] =
           `${field.label} must contain at least ${field.minLength} characters.`;
+      } else if (field.matchesField) {
+        const targetInput = form.elements.namedItem(field.matchesField);
+        if (
+          targetInput instanceof HTMLInputElement &&
+          input.value !== targetInput.value
+        ) {
+          nextErrors[field.id] =
+            field.mismatchMessage ?? 'Passwords do not match.';
+        }
       }
     }
 
     setErrors(nextErrors);
     setInvalidFields(new Set(Object.keys(nextErrors)));
     setSubmissionError(undefined);
+    setSubmissionErrorLink(undefined);
+    setConfirmationMessage(undefined);
 
     const firstInvalidField = fields.find((field) => nextErrors[field.id]);
     if (firstInvalidField) {
@@ -110,7 +145,7 @@ export function AuthPage({
 
     const values = Object.fromEntries(
       fields.map((field) => {
-        const input = event.currentTarget.elements.namedItem(field.name);
+        const input = form.elements.namedItem(field.name);
         return [
           field.name,
           input instanceof HTMLInputElement ? input.value : '',
@@ -118,14 +153,40 @@ export function AuthPage({
       }),
     );
 
-    if (flow === 'forgot-password') {
-      setSubmissionError('Password recovery is not available yet.');
-      return;
-    }
-
     setSubmitting(true);
 
     try {
+      if (flow === 'forgot-password') {
+        await requestPasswordReset({
+          email: values.email,
+        });
+        form.reset();
+        setConfirmationMessage(
+          'If an account exists for that email address, we sent a password reset link. Check your inbox.',
+        );
+        return;
+      }
+
+      if (flow === 'reset-password') {
+        if (!resetToken) {
+          setSubmissionError(
+            'This password reset link is missing or incomplete.',
+          );
+          setSubmissionErrorLink({
+            linkLabel: 'Request a new link',
+            href: '/forgot-password',
+          });
+          return;
+        }
+
+        await resetPassword({
+          token: resetToken,
+          password: values.password,
+        });
+        router.replace('/sign-in?reset=success');
+        return;
+      }
+
       const user =
         flow === 'sign-up'
           ? await signUp({
@@ -163,6 +224,19 @@ export function AuthPage({
       setInvalidFields(new Set(fields.map((field) => field.id)));
     }
 
+    if (
+      flow === 'reset-password' &&
+      error instanceof ApiError &&
+      (error.code === 'INVALID_OR_EXPIRED_RESET_TOKEN' || error.status === 400)
+    ) {
+      setSubmissionError(error.message);
+      setSubmissionErrorLink({
+        linkLabel: 'Request a new link',
+        href: '/forgot-password',
+      });
+      return;
+    }
+
     setSubmissionError(
       error instanceof Error
         ? error.message
@@ -179,6 +253,8 @@ export function AuthPage({
       return next;
     });
     setSubmissionError(undefined);
+    setSubmissionErrorLink(undefined);
+    setConfirmationMessage(undefined);
     setErrors((current) => {
       if (!current[fieldId]) return current;
 
@@ -187,6 +263,8 @@ export function AuthPage({
       return next;
     });
   }
+
+  const showOAuth = flow === 'sign-in' || flow === 'sign-up';
 
   return (
     <main className="flex flex-1 items-center py-section">
@@ -277,7 +355,7 @@ export function AuthPage({
                   {actionLabel}
                 </Button>
               </SpatialBlock>
-              {flow !== 'forgot-password' ? (
+              {showOAuth ? (
                 <SpatialBlock blockId="auth-oauth">
                   <div
                     className="flex items-center gap-3"
@@ -311,7 +389,30 @@ export function AuthPage({
                   pointerSide="top"
                   className="max-w-72 text-center"
                 >
-                  {submissionError}
+                  <p>
+                    {submissionError}
+                    {submissionErrorLink ? (
+                      <>
+                        {' '}
+                        <Link
+                          href={submissionErrorLink.href}
+                          className="font-semibold underline underline-offset-2 outline-none hover:opacity-90 focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-content"
+                        >
+                          {submissionErrorLink.linkLabel}
+                        </Link>
+                      </>
+                    ) : null}
+                  </p>
+                </CommentBubble>
+              ) : null}
+              {confirmationMessage ? (
+                <CommentBubble
+                  role="status"
+                  variant="success"
+                  pointerSide="top"
+                  className="max-w-72 text-center"
+                >
+                  {confirmationMessage}
                 </CommentBubble>
               ) : null}
             </div>
@@ -321,6 +422,7 @@ export function AuthPage({
                 key={`${field.id}-${ACTION_BLOCK_ID}`}
                 from={field.id}
                 to={ACTION_BLOCK_ID}
+                status={invalidFields.has(field.id) ? 'error' : 'connected'}
               />
             ))}
           </SpatialCanvas>
@@ -335,7 +437,7 @@ type AuthCommentProps = AuthCommentContent & {
   className?: string;
 };
 
-function AuthComment({
+export function AuthComment({
   message,
   linkLabel,
   href,

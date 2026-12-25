@@ -15,3 +15,12 @@ export type SignInInput = Readonly<{
   email: string;
   password: string;
 }>;
+
+export type ForgotPasswordInput = Readonly<{
+  email: string;
+}>;
+
+export type ResetPasswordInput = Readonly<{
+  token: string;
+  password: string;
+}>;

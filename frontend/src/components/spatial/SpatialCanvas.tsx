@@ -388,20 +388,70 @@ export function SpatialConnection({
       const toRect = observedTo.getBoundingClientRect();
       const fromPoint = getConnectionPoint(fromRect, canvasRect, fromSide);
       const toPoint = getConnectionPoint(toRect, canvasRect, toSide);
+      const path = createConnectionPath(fromPoint, toPoint, fromSide, toSide);
 
-      setGeometry({
-        from: fromPoint,
-        to: toPoint,
-        path: createConnectionPath(fromPoint, toPoint, fromSide, toSide),
+      setGeometry((current) => {
+        if (
+          current &&
+          current.path === path &&
+          current.from.x === fromPoint.x &&
+          current.from.y === fromPoint.y &&
+          current.to.x === toPoint.x &&
+          current.to.y === toPoint.y
+        ) {
+          return current;
+        }
+
+        return {
+          from: fromPoint,
+          to: toPoint,
+          path,
+        };
       });
     }
 
     measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(observedCanvas);
-    observer.observe(observedFrom);
-    observer.observe(observedTo);
-    return () => observer.disconnect();
+    const resizeObserver = new ResizeObserver(measure);
+    const observedElements = new Set<Element>([
+      observedCanvas,
+      fromBlock,
+      toBlock,
+      observedFrom,
+      observedTo,
+      ...Array.from(observedCanvas.children),
+    ]);
+
+    for (const element of observedElements) {
+      if (!element.hasAttribute('data-spatial-connection')) {
+        resizeObserver.observe(element);
+      }
+    }
+
+    const mutationObserver = new MutationObserver((records) => {
+      const hasLayoutMutation = records.some(
+        (record) =>
+          !(
+            record.target instanceof Element &&
+            record.target.closest('[data-spatial-connection]')
+          ),
+      );
+
+      if (hasLayoutMutation) {
+        measure();
+      }
+    });
+    mutationObserver.observe(observedCanvas, {
+      childList: true,
+      subtree: true,
+    });
+
+    window.addEventListener('resize', measure);
+
+    return () => {
+      resizeObserver.disconnect();
+      mutationObserver.disconnect();
+      window.removeEventListener('resize', measure);
+    };
   }, [canvasRef, from, fromSide, getBlockElement, revision, to, toSide]);
 
   if (!supported || !geometry) return null;
@@ -414,6 +464,7 @@ export function SpatialConnection({
   return (
     <svg
       aria-hidden="true"
+      data-spatial-connection=""
       className={`pointer-events-none absolute inset-0 z-0 size-full overflow-visible ${colorClasses} ${className}`}
     >
       <path

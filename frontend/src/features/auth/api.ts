@@ -1,4 +1,10 @@
-import type { AuthUser, SignInInput, SignUpInput } from './types';
+import type {
+  AuthUser,
+  ForgotPasswordInput,
+  ResetPasswordInput,
+  SignInInput,
+  SignUpInput,
+} from './types';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
 
@@ -40,6 +46,22 @@ export function signIn(input: SignInInput): Promise<AuthUser> {
 
 export async function signOut(): Promise<void> {
   await request<void>('/auth/sign-out', { method: 'POST' });
+}
+
+export async function requestPasswordReset(
+  input: ForgotPasswordInput,
+): Promise<void> {
+  await request<void>('/auth/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export async function resetPassword(input: ResetPasswordInput): Promise<void> {
+  await request<void>('/auth/reset-password', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
 }
 
 export async function getCurrentUser(

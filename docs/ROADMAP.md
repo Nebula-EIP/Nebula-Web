@@ -50,7 +50,7 @@
   - **Type:** Backend + Infra
   - **Branch:** `neb-106-backend-password-reset-token-flow-and-local-mailpit`
   - **Scope:** Add a `PasswordResetToken` model (hashed single-use token with expiration), add Mailpit to `docker-compose.yml` for local email capture, and implement `POST /auth/forgot-password` and `POST /auth/reset-password` with unit tests.
-- [ ] **[`NEB-107`](https://linear.app/nebula-app-eip/issue/NEB-107) - Connect `/forgot-password` and build `/reset-password` spatial UI**
+- [x] **[`NEB-107`](https://linear.app/nebula-app-eip/issue/NEB-107) - Connect `/forgot-password` and build `/reset-password` spatial UI**
   - **Type:** Frontend
   - **Branch:** `neb-107-connect-forgot-password-and-build-reset-password`
   - **Scope:** Wire `/forgot-password` to the new backend endpoint with confirmation feedback, and create the `/reset-password?token=...` spatial page to set a new password and redirect to `/sign-in`.
