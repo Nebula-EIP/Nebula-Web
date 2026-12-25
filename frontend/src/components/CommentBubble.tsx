@@ -1,7 +1,7 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 
 export type CommentPointerSide = 'top' | 'right' | 'bottom' | 'left';
-export type CommentBubbleVariant = 'default' | 'error';
+export type CommentBubbleVariant = 'default' | 'success' | 'error';
 
 export type CommentBubbleProps = Omit<
   HTMLAttributes<HTMLDivElement>,
@@ -32,6 +32,12 @@ const pointerColorClasses: Record<
     bottom: 'border-t-surface',
     left: 'border-r-surface',
   },
+  success: {
+    top: 'border-b-success',
+    right: 'border-l-success',
+    bottom: 'border-t-success',
+    left: 'border-r-success',
+  },
   error: {
     top: 'border-b-danger',
     right: 'border-l-danger',
@@ -48,7 +54,12 @@ export function CommentBubble({
   className = '',
   ...props
 }: CommentBubbleProps) {
-  const surfaceClasses = variant === 'error' ? 'bg-danger' : 'bg-surface';
+  const surfaceClasses =
+    variant === 'error'
+      ? 'bg-danger'
+      : variant === 'success'
+        ? 'bg-success'
+        : 'bg-surface';
 
   return (
     <div
