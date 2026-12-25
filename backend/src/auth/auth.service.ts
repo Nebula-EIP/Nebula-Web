@@ -1,13 +1,20 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { Prisma } from '../generated/prisma/client';
 import { argon2id, hash, verify } from 'argon2';
+import { createHash, randomBytes } from 'node:crypto';
+import { Prisma } from '../generated/prisma/client';
+import { MailService } from '../mail/mail.service';
 import { UsersService } from '../users/users.service';
 import type { PublicUser } from '../users/user.types';
+import { PASSWORD_RESET_TOKEN_DURATION_SECONDS } from './auth.constants';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { SignInDto } from './dto/sign-in.dto';
 import { SignUpDto } from './dto/sign-up.dto';
 import type { SessionPayload } from './auth.types';
@@ -27,10 +34,16 @@ export type AuthenticationResult = Readonly<{
 
 @Injectable()
 export class AuthService {
+  private readonly frontendUrl: string;
+
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
-  ) {}
+    private readonly mailService: MailService,
+    configService: ConfigService,
+  ) {
+    this.frontendUrl = configService.getOrThrow<string>('FRONTEND_URL');
+  }
 
   async signUp(input: SignUpDto): Promise<AuthenticationResult> {
     const email = normalizeEmail(input.email);
@@ -143,6 +156,69 @@ export class AuthService {
     return user;
   }
 
+  async requestPasswordReset(input: ForgotPasswordDto): Promise<void> {
+    const email = normalizeEmail(input.email);
+    const user = await this.usersService.findByEmail(email);
+
+    if (!user) {
+      return;
+    }
+
+    const rawToken = randomBytes(32).toString('hex');
+    const tokenHash = hashPasswordResetToken(rawToken);
+    const expiresAt = new Date(
+      Date.now() + PASSWORD_RESET_TOKEN_DURATION_SECONDS * 1000,
+    );
+
+    await this.usersService.createPasswordResetToken({
+      userId: user.id,
+      tokenHash,
+      expiresAt,
+    });
+
+    const resetUrl = new URL('/reset-password', this.frontendUrl);
+    resetUrl.searchParams.set('token', rawToken);
+
+    await this.mailService.sendPasswordResetEmail({
+      to: user.email,
+      name: user.name,
+      resetUrl: resetUrl.toString(),
+      expiresInMinutes: Math.floor(PASSWORD_RESET_TOKEN_DURATION_SECONDS / 60),
+    });
+  }
+
+  async resetPassword(input: ResetPasswordDto): Promise<void> {
+    const rawToken = input.token.trim();
+
+    if (!rawToken) {
+      throw invalidOrExpiredResetToken();
+    }
+
+    const tokenHash = hashPasswordResetToken(rawToken);
+    const tokenRecord =
+      await this.usersService.findActivePasswordResetTokenByHash(
+        tokenHash,
+        new Date(),
+      );
+
+    if (!tokenRecord) {
+      throw invalidOrExpiredResetToken();
+    }
+
+    const passwordHash = await hash(input.password, passwordHashOptions);
+    const updated =
+      await this.usersService.consumePasswordResetTokenAndUpdatePassword({
+        tokenId: tokenRecord.id,
+        userId: tokenRecord.userId,
+        passwordHash,
+        now: new Date(),
+      });
+
+    if (!updated) {
+      throw invalidOrExpiredResetToken();
+    }
+  }
+
   private async createAuthenticationResult(
     user: PublicUser,
   ): Promise<AuthenticationResult> {
@@ -163,4 +239,15 @@ function emailAlreadyExists(): ConflictException {
     code: 'EMAIL_ALREADY_EXISTS',
     message: 'An account already exists for this email address.',
   });
+}
+
+function invalidOrExpiredResetToken(): BadRequestException {
+  return new BadRequestException({
+    code: 'INVALID_OR_EXPIRED_RESET_TOKEN',
+    message: 'This password reset link is invalid or has expired.',
+  });
+}
+
+export function hashPasswordResetToken(rawToken: string): string {
+  return createHash('sha256').update(rawToken).digest('hex');
 }
