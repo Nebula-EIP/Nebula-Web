@@ -26,6 +26,32 @@ export class PublicUserDto implements PublicUser {
   email!: string;
 
   @ApiProperty({
+    description: 'Short creator biography shown on public profile pages.',
+    type: String,
+    nullable: true,
+    maxLength: 500,
+    example: 'C++23 developer building modular nodal plugins.',
+  })
+  bio!: string | null;
+
+  @ApiProperty({
+    description: 'External HTTP/HTTPS avatar image URL.',
+    type: String,
+    nullable: true,
+    format: 'uri',
+    maxLength: 2048,
+    example: 'https://avatars.githubusercontent.com/u/146719174',
+  })
+  avatarUrl!: string | null;
+
+  @ApiProperty({
+    description: 'Whether a credential password is set on this account.',
+    type: Boolean,
+    example: true,
+  })
+  hasPassword!: boolean;
+
+  @ApiProperty({
     description: 'Account creation timestamp.',
     type: String,
     format: 'date-time',

@@ -13,6 +13,8 @@ model User {
   id                  String               @id @default(uuid()) @db.Uuid
   name                String               @db.VarChar(50)
   email               String               @unique @db.VarChar(254)
+  bio                 String?              @db.VarChar(500)
+  avatarUrl           String?              @db.VarChar(2048)
   passwordHash        String?
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
