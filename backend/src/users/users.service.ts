@@ -1,48 +1,99 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
+import type { OAuthProvider } from '../auth/oauth.types';
+import { hashPassword, verifyPassword } from '../auth/password-hash';
 import { PrismaService } from '../database/prisma.service';
+import { Prisma } from '../generated/prisma/client';
+import { UpdatePasswordDto } from './dto/update-password.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import type {
+  LinkedOAuthAccount,
   PasswordResetTokenRecord,
   PublicUser,
   UserWithPassword,
 } from './user.types';
 
-const publicUserSelect = {
+const userAccountSelect = {
   id: true,
   name: true,
   email: true,
+  bio: true,
+  avatarUrl: true,
+  passwordHash: true,
   createdAt: true,
 } as const;
+
+type SelectedUserAccount = {
+  id: string;
+  name: string;
+  email: string;
+  bio: string | null;
+  avatarUrl: string | null;
+  passwordHash: string | null;
+  createdAt: Date;
+};
+
+const VALID_OAUTH_PROVIDERS: readonly OAuthProvider[] = ['google', 'github'];
+
+function isOAuthProvider(provider: string): provider is OAuthProvider {
+  return (VALID_OAUTH_PROVIDERS as readonly string[]).includes(provider);
+}
+
+export function toPublicUser(user: SelectedUserAccount): PublicUser {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    bio: user.bio,
+    avatarUrl: user.avatarUrl,
+    hasPassword: user.passwordHash !== null,
+    createdAt: user.createdAt,
+  };
+}
+
+function toUserWithPassword(user: SelectedUserAccount): UserWithPassword {
+  return {
+    ...toPublicUser(user),
+    passwordHash: user.passwordHash,
+  };
+}
 
 @Injectable()
 export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  findByEmail(email: string): Promise<UserWithPassword | null> {
-    return this.prisma.user.findUnique({
+  async findByEmail(email: string): Promise<UserWithPassword | null> {
+    const user = await this.prisma.user.findUnique({
       where: { email },
-      select: {
-        ...publicUserSelect,
-        passwordHash: true,
-      },
+      select: userAccountSelect,
     });
+
+    return user ? toUserWithPassword(user) : null;
   }
 
-  findPublicById(id: string): Promise<PublicUser | null> {
-    return this.prisma.user.findUnique({
+  async findPublicById(id: string): Promise<PublicUser | null> {
+    const user = await this.prisma.user.findUnique({
       where: { id },
-      select: publicUserSelect,
+      select: userAccountSelect,
     });
+
+    return user ? toPublicUser(user) : null;
   }
 
-  create(input: {
+  async create(input: {
     name: string;
     email: string;
     passwordHash?: string | null;
   }): Promise<PublicUser> {
-    return this.prisma.user.create({
+    const user = await this.prisma.user.create({
       data: input,
-      select: publicUserSelect,
+      select: userAccountSelect,
     });
+
+    return toPublicUser(user);
   }
 
   async findOAuthAccount(
@@ -58,12 +109,12 @@ export class UsersService {
       },
       select: {
         user: {
-          select: publicUserSelect,
+          select: userAccountSelect,
         },
       },
     });
 
-    return account?.user ?? null;
+    return account?.user ? toPublicUser(account.user) : null;
   }
 
   async linkOAuthAccount(input: {
@@ -80,13 +131,13 @@ export class UsersService {
     });
   }
 
-  createWithOAuth(input: {
+  async createWithOAuth(input: {
     name: string;
     email: string;
     provider: string;
     providerUserId: string;
   }): Promise<PublicUser> {
-    return this.prisma.user.create({
+    const user = await this.prisma.user.create({
       data: {
         name: input.name,
         email: input.email,
@@ -98,8 +149,149 @@ export class UsersService {
           },
         },
       },
-      select: publicUserSelect,
+      select: userAccountSelect,
     });
+
+    return toPublicUser(user);
+  }
+
+  async updateProfile(
+    userId: string,
+    input: UpdateProfileDto,
+  ): Promise<PublicUser> {
+    const data: Prisma.UserUpdateInput = {};
+
+    if (input.name !== undefined) {
+      data.name = input.name;
+    }
+    if (input.bio !== undefined) {
+      data.bio = input.bio;
+    }
+    if (input.avatarUrl !== undefined) {
+      data.avatarUrl = input.avatarUrl;
+    }
+
+    try {
+      const updated = await this.prisma.user.update({
+        where: { id: userId },
+        data,
+        select: userAccountSelect,
+      });
+
+      return toPublicUser(updated);
+    } catch (error: unknown) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        throw new UnauthorizedException('Your session is invalid or expired.');
+      }
+
+      throw error;
+    }
+  }
+
+  async updatePassword(
+    userId: string,
+    input: UpdatePasswordDto,
+  ): Promise<void> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        passwordHash: true,
+      },
+    });
+
+    if (!user) {
+      throw new UnauthorizedException('Your session is invalid or expired.');
+    }
+
+    if (user.passwordHash !== null) {
+      if (!input.currentPassword) {
+        throw new BadRequestException({
+          code: 'CURRENT_PASSWORD_REQUIRED',
+          message: 'Your current password is required to set a new password.',
+        });
+      }
+
+      const matchesCurrent = await verifyPassword(
+        user.passwordHash,
+        input.currentPassword,
+      );
+
+      if (!matchesCurrent) {
+        throw new BadRequestException({
+          code: 'INVALID_CURRENT_PASSWORD',
+          message: 'Your current password is incorrect.',
+        });
+      }
+
+      if (input.currentPassword === input.newPassword) {
+        throw new BadRequestException({
+          code: 'PASSWORD_UNCHANGED',
+          message:
+            'Your new password must be different from your current password.',
+        });
+      }
+    }
+
+    const nextPasswordHash = await hashPassword(input.newPassword);
+    const now = new Date();
+
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: userId },
+        data: { passwordHash: nextPasswordHash },
+      }),
+      this.prisma.passwordResetToken.updateMany({
+        where: {
+          userId,
+          usedAt: null,
+        },
+        data: {
+          usedAt: now,
+        },
+      }),
+    ]);
+  }
+
+  async listLinkedOAuthAccounts(userId: string): Promise<LinkedOAuthAccount[]> {
+    const accounts = await this.prisma.oAuthAccount.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'asc' },
+      select: {
+        provider: true,
+        createdAt: true,
+      },
+    });
+
+    return accounts
+      .filter(
+        (account): account is { provider: OAuthProvider; createdAt: Date } =>
+          isOAuthProvider(account.provider),
+      )
+      .map((account) => ({
+        provider: account.provider,
+        connectedAt: account.createdAt,
+      }));
+  }
+
+  async deleteAccount(userId: string): Promise<void> {
+    try {
+      await this.prisma.user.delete({
+        where: { id: userId },
+      });
+    } catch (error: unknown) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        return;
+      }
+
+      throw error;
+    }
   }
 
   async createPasswordResetToken(input: {

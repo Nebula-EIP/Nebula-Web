@@ -6,11 +6,10 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { argon2id, hash, verify } from 'argon2';
 import { createHash, randomBytes } from 'node:crypto';
 import { Prisma } from '../generated/prisma/client';
 import { MailService } from '../mail/mail.service';
-import { UsersService } from '../users/users.service';
+import { toPublicUser, UsersService } from '../users/users.service';
 import type { PublicUser } from '../users/user.types';
 import { PASSWORD_RESET_TOKEN_DURATION_SECONDS } from './auth.constants';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
@@ -19,13 +18,7 @@ import { SignInDto } from './dto/sign-in.dto';
 import { SignUpDto } from './dto/sign-up.dto';
 import type { SessionPayload } from './auth.types';
 import type { OAuthProfile } from './oauth.types';
-
-const passwordHashOptions = {
-  type: argon2id,
-  memoryCost: 19_456,
-  timeCost: 2,
-  parallelism: 1,
-} as const;
+import { hashPassword, verifyPassword } from './password-hash';
 
 export type AuthenticationResult = Readonly<{
   user: PublicUser;
@@ -53,7 +46,7 @@ export class AuthService {
       throw emailAlreadyExists();
     }
 
-    const passwordHash = await hash(input.password, passwordHashOptions);
+    const passwordHash = await hashPassword(input.password);
 
     try {
       const user = await this.usersService.create({
@@ -83,18 +76,12 @@ export class AuthService {
     if (
       !user ||
       !user.passwordHash ||
-      !(await verify(user.passwordHash, input.password))
+      !(await verifyPassword(user.passwordHash, input.password))
     ) {
       throw new UnauthorizedException('Invalid email or password.');
     }
 
-    const publicUser: PublicUser = {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      createdAt: user.createdAt,
-    };
-    return this.createAuthenticationResult(publicUser);
+    return this.createAuthenticationResult(toPublicUser(user));
   }
 
   async handleOAuthLogin(profile: OAuthProfile): Promise<AuthenticationResult> {
@@ -118,14 +105,7 @@ export class AuthService {
         providerUserId: profile.providerUserId,
       });
 
-      const publicUser: PublicUser = {
-        id: existingUser.id,
-        name: existingUser.name,
-        email: existingUser.email,
-        createdAt: existingUser.createdAt,
-      };
-
-      return this.createAuthenticationResult(publicUser);
+      return this.createAuthenticationResult(toPublicUser(existingUser));
     }
 
     const newUser = await this.usersService.createWithOAuth({
@@ -205,7 +185,7 @@ export class AuthService {
       throw invalidOrExpiredResetToken();
     }
 
-    const passwordHash = await hash(input.password, passwordHashOptions);
+    const passwordHash = await hashPassword(input.password);
     const updated =
       await this.usersService.consumePasswordResetTokenAndUpdatePassword({
         tokenId: tokenRecord.id,
