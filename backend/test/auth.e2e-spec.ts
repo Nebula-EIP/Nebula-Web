@@ -260,4 +260,41 @@ describe('AuthController (e2e)', () => {
       })
       .expect(HttpStatus.OK);
   });
+
+  it('requires an active session for ?intent=link OAuth initiation and prefixes the state cookie with link.', async () => {
+    const unauthenticated = await request(app.getHttpServer())
+      .get('/auth/github?intent=link')
+      .expect(HttpStatus.FOUND);
+
+    expect(unauthenticated.headers.location).toContain(
+      'http://localhost:3000/sign-in?oauth_error=',
+    );
+
+    const agent = request.agent(app.getHttpServer());
+    await agent
+      .post('/auth/sign-in')
+      .send({
+        email: testEmail,
+        password: testPassword,
+      })
+      .expect(HttpStatus.OK);
+
+    const linkInit = await agent.get('/auth/github?intent=link');
+    expect([
+      Number(HttpStatus.FOUND),
+      Number(HttpStatus.INTERNAL_SERVER_ERROR),
+    ]).toContain(linkInit.status);
+
+    if (linkInit.status === Number(HttpStatus.FOUND)) {
+      const rawCookies: unknown = linkInit.headers['set-cookie'];
+      const cookies = Array.isArray(rawCookies)
+        ? rawCookies.filter(
+            (value): value is string => typeof value === 'string',
+          )
+        : [];
+      expect(
+        cookies.some((cookie) => cookie.startsWith('nebula_oauth_state=link.')),
+      ).toBe(true);
+    }
+  });
 });

@@ -118,6 +118,60 @@ export class AuthService {
     return this.createAuthenticationResult(newUser);
   }
 
+  async linkOAuthToUser(userId: string, profile: OAuthProfile): Promise<void> {
+    const providerLabel = profile.provider === 'google' ? 'Google' : 'GitHub';
+    const existingOAuthOwner = await this.usersService.findOAuthAccount(
+      profile.provider,
+      profile.providerUserId,
+    );
+
+    if (existingOAuthOwner) {
+      if (existingOAuthOwner.id === userId) {
+        return;
+      }
+
+      throw new ConflictException(
+        `This ${providerLabel} account is already linked to another Nebula account.`,
+      );
+    }
+
+    const linkedProviders =
+      await this.usersService.listLinkedOAuthAccounts(userId);
+    if (linkedProviders.some((item) => item.provider === profile.provider)) {
+      throw new ConflictException(
+        `A ${providerLabel} account is already connected to your profile.`,
+      );
+    }
+
+    const email = normalizeEmail(profile.email);
+    const emailOwner = await this.usersService.findByEmail(email);
+
+    if (emailOwner && emailOwner.id !== userId) {
+      throw new ConflictException(
+        `The email address on this ${providerLabel} account is already associated with another Nebula account.`,
+      );
+    }
+
+    try {
+      await this.usersService.linkOAuthAccount({
+        userId,
+        provider: profile.provider,
+        providerUserId: profile.providerUserId,
+      });
+    } catch (error: unknown) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException(
+          `This ${providerLabel} account is already linked to another Nebula account.`,
+        );
+      }
+
+      throw error;
+    }
+  }
+
   async getUserFromSession(sessionToken: string): Promise<PublicUser> {
     let payload: SessionPayload;
 
