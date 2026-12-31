@@ -165,12 +165,23 @@ export class AuthController {
 
   @Get('google')
   @ApiOperation({ summary: 'Initiate Google OAuth2 authorization redirect' })
+  @ApiQuery({
+    name: 'intent',
+    required: false,
+    enum: ['login', 'link'],
+    description:
+      'Use "link" when connecting Google from /settings on an already authenticated session.',
+  })
   @ApiFoundResponse({
     description:
       'Sets OAuth CSRF state cookie and redirects to Google authorization screen.',
   })
-  initiateGoogle(@Res() response: Response): void {
-    this.handleOAuthInitiate('google', response);
+  async initiateGoogle(
+    @Req() request: Request,
+    @Res() response: Response,
+    @Query('intent') intent?: string,
+  ): Promise<void> {
+    await this.handleOAuthInitiate('google', request, response, intent);
   }
 
   @Get('google/callback')
@@ -216,12 +227,23 @@ export class AuthController {
 
   @Get('github')
   @ApiOperation({ summary: 'Initiate GitHub OAuth2 authorization redirect' })
+  @ApiQuery({
+    name: 'intent',
+    required: false,
+    enum: ['login', 'link'],
+    description:
+      'Use "link" when connecting GitHub from /settings on an already authenticated session.',
+  })
   @ApiFoundResponse({
     description:
       'Sets OAuth CSRF state cookie and redirects to GitHub authorization screen.',
   })
-  initiateGithub(@Res() response: Response): void {
-    this.handleOAuthInitiate('github', response);
+  async initiateGithub(
+    @Req() request: Request,
+    @Res() response: Response,
+    @Query('intent') intent?: string,
+  ): Promise<void> {
+    await this.handleOAuthInitiate('github', request, response, intent);
   }
 
   @Get('github/callback')
@@ -265,11 +287,26 @@ export class AuthController {
     );
   }
 
-  private handleOAuthInitiate(
+  private async handleOAuthInitiate(
     provider: OAuthProvider,
+    request: Request,
     response: Response,
-  ): void {
-    const state = randomBytes(32).toString('hex');
+    intent?: string,
+  ): Promise<void> {
+    const isLinking = intent === 'link';
+
+    if (isLinking) {
+      const currentUser = await this.readOptionalSessionUser(request);
+      if (!currentUser) {
+        response.redirect(
+          `${this.frontendUrl}/sign-in?oauth_error=${encodeURIComponent('Please sign in before connecting an OAuth account.')}`,
+        );
+        return;
+      }
+    }
+
+    const nonce = randomBytes(32).toString('hex');
+    const state = isLinking ? `link.${nonce}` : nonce;
     response.cookie(
       OAUTH_STATE_COOKIE_NAME,
       state,
@@ -291,9 +328,12 @@ export class AuthController {
     state?: string,
     error?: string,
   ): Promise<void> {
-    const cookies = (request as unknown as { cookies?: Record<string, string> })
-      .cookies;
+    const cookies = readRequestCookies(request);
     const cookieState = cookies?.[OAUTH_STATE_COOKIE_NAME];
+    const isLinking = Boolean(cookieState?.startsWith('link.'));
+    const errorRedirectBase = isLinking
+      ? `${this.frontendUrl}/settings`
+      : `${this.frontendUrl}/sign-in`;
 
     response.clearCookie(
       OAUTH_STATE_COOKIE_NAME,
@@ -303,14 +343,14 @@ export class AuthController {
     if (error || !code) {
       const message = error || 'Authentication was cancelled.';
       response.redirect(
-        `${this.frontendUrl}/sign-in?oauth_error=${encodeURIComponent(message)}`,
+        `${errorRedirectBase}?oauth_error=${encodeURIComponent(message)}`,
       );
       return;
     }
 
     if (!state || !cookieState || state !== cookieState) {
       response.redirect(
-        `${this.frontendUrl}/sign-in?oauth_error=${encodeURIComponent('Invalid OAuth state. Please try again.')}`,
+        `${errorRedirectBase}?oauth_error=${encodeURIComponent('Invalid OAuth state. Please try again.')}`,
       );
       return;
     }
@@ -321,6 +361,22 @@ export class AuthController {
           ? await this.oauthService.handleGoogleCallback(code)
           : await this.oauthService.handleGithubCallback(code);
 
+      if (isLinking) {
+        const currentUser = await this.readOptionalSessionUser(request);
+        if (!currentUser) {
+          response.redirect(
+            `${this.frontendUrl}/sign-in?oauth_error=${encodeURIComponent('Your session expired. Please sign in and try again.')}`,
+          );
+          return;
+        }
+
+        await this.authService.linkOAuthToUser(currentUser.id, profile);
+        response.redirect(
+          `${this.frontendUrl}/settings?oauth_linked=${encodeURIComponent(provider)}`,
+        );
+        return;
+      }
+
       const result = await this.authService.handleOAuthLogin(profile);
       this.setSessionCookie(response, result.sessionToken);
       response.redirect(this.frontendUrl);
@@ -328,8 +384,23 @@ export class AuthController {
       const message =
         err instanceof Error ? err.message : 'OAuth authentication failed.';
       response.redirect(
-        `${this.frontendUrl}/sign-in?oauth_error=${encodeURIComponent(message)}`,
+        `${errorRedirectBase}?oauth_error=${encodeURIComponent(message)}`,
       );
+    }
+  }
+
+  private async readOptionalSessionUser(
+    request: Request,
+  ): Promise<PublicUser | null> {
+    const sessionToken = readRequestCookies(request)?.[SESSION_COOKIE_NAME];
+    if (!sessionToken) {
+      return null;
+    }
+
+    try {
+      return await this.authService.getUserFromSession(sessionToken);
+    } catch {
+      return null;
     }
   }
 
@@ -340,4 +411,10 @@ export class AuthController {
       createSessionCookieOptions(this.production),
     );
   }
+}
+
+function readRequestCookies(
+  request: Request,
+): Record<string, string> | undefined {
+  return (request as unknown as { cookies?: Record<string, string> }).cookies;
 }

@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ConflictException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -45,6 +45,7 @@ describe('AuthService', () => {
       findOAuthAccount: jest.fn(),
       linkOAuthAccount: jest.fn(),
       createWithOAuth: jest.fn(),
+      listLinkedOAuthAccounts: jest.fn(),
       createPasswordResetToken: jest.fn(),
       findActivePasswordResetTokenByHash: jest.fn(),
       consumePasswordResetTokenAndUpdatePassword: jest.fn(),
@@ -156,6 +157,72 @@ describe('AuthService', () => {
         user: mockPublicUser,
         sessionToken: 'signed-jwt-token',
       });
+    });
+  });
+
+  describe('linkOAuthToUser', () => {
+    const githubProfile: OAuthProfile = {
+      provider: 'github',
+      providerUserId: 'github-999',
+      email: 'ada.epitech@example.edu',
+      name: 'Ada Lovelace',
+    };
+
+    it('links a second OAuth provider with a different unused email to the current user', async () => {
+      (usersService.findOAuthAccount as jest.Mock).mockResolvedValue(null);
+      (usersService.listLinkedOAuthAccounts as jest.Mock).mockResolvedValue([
+        { provider: 'google', connectedAt: mockDate },
+      ]);
+      (usersService.findByEmail as jest.Mock).mockResolvedValue(null);
+      (usersService.linkOAuthAccount as jest.Mock).mockResolvedValue(undefined);
+
+      await authService.linkOAuthToUser(mockPublicUser.id, githubProfile);
+
+      expect(usersService.linkOAuthAccount).toHaveBeenCalledWith({
+        userId: mockPublicUser.id,
+        provider: 'github',
+        providerUserId: 'github-999',
+      });
+    });
+
+    it('is idempotent when the exact OAuth account is already linked to the current user', async () => {
+      (usersService.findOAuthAccount as jest.Mock).mockResolvedValue(
+        mockPublicUser,
+      );
+
+      await expect(
+        authService.linkOAuthToUser(mockPublicUser.id, githubProfile),
+      ).resolves.toBeUndefined();
+      expect(usersService.linkOAuthAccount).not.toHaveBeenCalled();
+    });
+
+    it('rejects linking when the OAuth account or its email belongs to another Nebula user', async () => {
+      const otherUser: PublicUser = {
+        ...mockPublicUser,
+        id: 'other-user-uuid',
+        email: 'ada.epitech@example.edu',
+      };
+
+      (usersService.findOAuthAccount as jest.Mock).mockResolvedValueOnce(
+        otherUser,
+      );
+      await expect(
+        authService.linkOAuthToUser(mockPublicUser.id, githubProfile),
+      ).rejects.toThrow(ConflictException);
+
+      (usersService.findOAuthAccount as jest.Mock).mockResolvedValueOnce(null);
+      (usersService.listLinkedOAuthAccounts as jest.Mock).mockResolvedValueOnce(
+        [],
+      );
+      (usersService.findByEmail as jest.Mock).mockResolvedValueOnce({
+        ...otherUser,
+        passwordHash: 'argon2-hash',
+      });
+
+      await expect(
+        authService.linkOAuthToUser(mockPublicUser.id, githubProfile),
+      ).rejects.toThrow(ConflictException);
+      expect(usersService.linkOAuthAccount).not.toHaveBeenCalled();
     });
   });
 

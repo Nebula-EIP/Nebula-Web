@@ -60,7 +60,7 @@
   - **Type:** Backend
   - **Branch:** `neb-108-user-profile-and-account-management-api`
   - **Scope:** Extend `User` with `bio` and `avatarUrl` and expose authenticated endpoints `PATCH /users/me` (display name, bio, avatar URL), `PATCH /users/me/password`, `GET /users/me/oauth`, and `DELETE /users/me` with unit/e2e tests.
-- [ ] **[`NEB-109`](https://linear.app/nebula-app-eip/issue/NEB-109) - Global navigation bar & `/settings` account page**
+- [x] **[`NEB-109`](https://linear.app/nebula-app-eip/issue/NEB-109) - Global navigation bar & `/settings` account page**
   - **Type:** Frontend
   - **Branch:** `neb-109-global-navigation-bar-and-settings-account-page`
   - **Scope:** Upgrade `SiteHeader` with top-level links (`Download`, `Marketplace`, `Forum`) and an authenticated user menu, plus build `/settings` (profile info, password change, connected Google/GitHub badges, danger zone).

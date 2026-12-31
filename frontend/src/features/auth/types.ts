@@ -1,7 +1,12 @@
+export type OAuthProvider = 'google' | 'github';
+
 export type AuthUser = Readonly<{
   id: string;
   name: string;
   email: string;
+  bio: string | null;
+  avatarUrl: string | null;
+  hasPassword: boolean;
   createdAt: string;
 }>;
 
@@ -23,4 +28,20 @@ export type ForgotPasswordInput = Readonly<{
 export type ResetPasswordInput = Readonly<{
   token: string;
   password: string;
+}>;
+
+export type UpdateProfileInput = Readonly<{
+  name?: string;
+  bio?: string | null;
+  avatarUrl?: string | null;
+}>;
+
+export type UpdatePasswordInput = Readonly<{
+  currentPassword?: string;
+  newPassword: string;
+}>;
+
+export type LinkedOAuthAccount = Readonly<{
+  provider: OAuthProvider;
+  connectedAt: string;
 }>;

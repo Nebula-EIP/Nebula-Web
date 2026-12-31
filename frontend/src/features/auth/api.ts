@@ -1,17 +1,26 @@
 import type {
   AuthUser,
   ForgotPasswordInput,
+  LinkedOAuthAccount,
+  OAuthProvider,
   ResetPasswordInput,
   SignInInput,
   SignUpInput,
+  UpdatePasswordInput,
+  UpdateProfileInput,
 } from './types';
+
+export type { OAuthProvider } from './types';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
 
-export type OAuthProvider = 'google' | 'github';
-
-export function getOAuthUrl(provider: OAuthProvider): string {
-  return `${API_URL}/auth/${provider}`;
+export function getOAuthUrl(
+  provider: OAuthProvider,
+  intent: 'login' | 'link' = 'login',
+): string {
+  return intent === 'link'
+    ? `${API_URL}/auth/${provider}?intent=link`
+    : `${API_URL}/auth/${provider}`;
 }
 
 type ApiErrorBody = Readonly<{
@@ -73,6 +82,32 @@ export async function getCurrentUser(
     if (error instanceof ApiError && error.status === 401) return null;
     throw error;
   }
+}
+
+export function updateProfile(input: UpdateProfileInput): Promise<AuthUser> {
+  return request<AuthUser>('/users/me', {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  });
+}
+
+export async function updatePassword(
+  input: UpdatePasswordInput,
+): Promise<void> {
+  await request<void>('/users/me/password', {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  });
+}
+
+export function getLinkedOAuthAccounts(
+  signal?: AbortSignal,
+): Promise<LinkedOAuthAccount[]> {
+  return request<LinkedOAuthAccount[]>('/users/me/oauth', { signal });
+}
+
+export async function deleteAccount(): Promise<void> {
+  await request<void>('/users/me', { method: 'DELETE' });
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {

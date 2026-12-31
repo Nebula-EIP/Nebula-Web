@@ -16,6 +16,7 @@ type AuthContextValue = Readonly<{
   user: AuthUser | null;
   loading: boolean;
   authenticate: (user: AuthUser) => void;
+  clearSession: () => void;
   signOut: () => Promise<void>;
 }>;
 
@@ -40,14 +41,18 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     setUser(nextUser);
   }, []);
 
+  const clearSession = useCallback(() => {
+    setUser(null);
+  }, []);
+
   const signOut = useCallback(async () => {
     await requestSignOut();
     setUser(null);
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, authenticate, signOut }),
-    [authenticate, loading, signOut, user],
+    () => ({ user, loading, authenticate, clearSession, signOut }),
+    [authenticate, clearSession, loading, signOut, user],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
