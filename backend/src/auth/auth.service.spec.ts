@@ -26,6 +26,9 @@ describe('AuthService', () => {
     id: 'user-uuid-1',
     name: 'Ada Lovelace',
     email: 'ada@example.com',
+    bio: null,
+    avatarUrl: null,
+    hasPassword: true,
     createdAt: mockDate,
   };
 

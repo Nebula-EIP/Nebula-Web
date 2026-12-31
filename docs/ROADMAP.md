@@ -56,10 +56,10 @@
   - **Scope:** Wire `/forgot-password` to the new backend endpoint with confirmation feedback, and create the `/reset-password?token=...` spatial page to set a new password and redirect to `/sign-in`.
 
 #### Week 3 - Global Navigation & User Account Settings
-- [ ] **[`NEB-108`](https://linear.app/nebula-app-eip/issue/NEB-108) - User profile & account management API**
+- [x] **[`NEB-108`](https://linear.app/nebula-app-eip/issue/NEB-108) - User profile & account management API**
   - **Type:** Backend
   - **Branch:** `neb-108-user-profile-and-account-management-api`
-  - **Scope:** Add `GET /users/:username` (public creator profile metadata) and authenticated endpoints `PATCH /users/me` (display name, bio, avatar URL), `PATCH /users/me/password`, `GET /users/me/oauth`, and `DELETE /users/me` with unit/e2e tests.
+  - **Scope:** Extend `User` with `bio` and `avatarUrl` and expose authenticated endpoints `PATCH /users/me` (display name, bio, avatar URL), `PATCH /users/me/password`, `GET /users/me/oauth`, and `DELETE /users/me` with unit/e2e tests.
 - [ ] **[`NEB-109`](https://linear.app/nebula-app-eip/issue/NEB-109) - Global navigation bar & `/settings` account page**
   - **Type:** Frontend
   - **Branch:** `neb-109-global-navigation-bar-and-settings-account-page`

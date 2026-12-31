@@ -72,6 +72,10 @@ describe('Swagger / OpenAPI (e2e)', () => {
     expect(spec.paths['/auth/google/callback']).toHaveProperty('get');
     expect(spec.paths['/auth/github']).toHaveProperty('get');
     expect(spec.paths['/auth/github/callback']).toHaveProperty('get');
+    expect(spec.paths['/users/me']).toHaveProperty('patch');
+    expect(spec.paths['/users/me']).toHaveProperty('delete');
+    expect(spec.paths['/users/me/password']).toHaveProperty('patch');
+    expect(spec.paths['/users/me/oauth']).toHaveProperty('get');
 
     expect(
       spec.components?.securitySchemes?.[SESSION_COOKIE_NAME],
@@ -88,10 +92,14 @@ describe('Swagger / OpenAPI (e2e)', () => {
     expect(schemas).toHaveProperty('SignInDto');
     expect(schemas).toHaveProperty('ForgotPasswordDto');
     expect(schemas).toHaveProperty('ResetPasswordDto');
+    expect(schemas).toHaveProperty('UpdateProfileDto');
+    expect(schemas).toHaveProperty('UpdatePasswordDto');
+    expect(schemas).toHaveProperty('LinkedOAuthAccountDto');
 
     for (const schema of Object.values(schemas)) {
       expect(schema.properties ?? {}).not.toHaveProperty('passwordHash');
       expect(schema.properties ?? {}).not.toHaveProperty('tokenHash');
+      expect(schema.properties ?? {}).not.toHaveProperty('providerUserId');
     }
   });
 
