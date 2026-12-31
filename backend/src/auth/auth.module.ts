@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { MailModule } from '../mail/mail.module';
@@ -11,7 +11,7 @@ import { SessionAuthGuard } from './session-auth.guard';
 
 @Module({
   imports: [
-    UsersModule,
+    forwardRef(() => UsersModule),
     MailModule,
     JwtModule.registerAsync({
       inject: [ConfigService],
@@ -23,5 +23,6 @@ import { SessionAuthGuard } from './session-auth.guard';
   ],
   controllers: [AuthController],
   providers: [AuthService, OAuthService, SessionAuthGuard],
+  exports: [AuthService, SessionAuthGuard],
 })
 export class AuthModule {}
